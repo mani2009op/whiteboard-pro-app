@@ -1,0 +1,8 @@
+{
+  "appId": "com.omprakash.whiteboard",
+  "appName": "WhiteBoard",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
