@@ -132,7 +132,7 @@
     </div>
 
     <!-- Top Floating Controls -->
-    <div class="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-3">
+    <div id="topFloatingControls" class="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-3">
       <div class="pointer-events-auto flex flex-col gap-2">
         <div class="flex items-center gap-2">
           <button id="boardBackBtn" class="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-lg font-bold text-slate-800 shadow-md ring-1 ring-slate-200 backdrop-blur transition hover:bg-white" title="Back to Home">←</button>
@@ -209,7 +209,12 @@
       </div>
       <div id="electronDesktopControls" class="hidden flex-col gap-1.5 border-t border-slate-100 pt-2">
         <button id="winAlwaysOnTopBtn" class="w-full rounded-lg bg-indigo-50 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100">📌 Pin Window On Top: OFF</button>
-        <button id="winOverlayModeBtn" class="w-full rounded-lg bg-emerald-50 py-1.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100">🪟 Screen Overlay Mode: OFF</button>
+        <button id="winOverlayModeBtn" class="w-full rounded-lg bg-emerald-600 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700">🪟 Desktop Pen Mode: OFF</button>
+        <div id="winOverlaySubControls" class="hidden gap-1">
+          <button id="winDrawModeBtn" class="flex-1 rounded-lg bg-blue-600 py-1.5 text-[10px] font-bold text-white">🖊️ Draw</button>
+          <button id="winPassThroughBtn" class="flex-1 rounded-lg bg-amber-100 py-1.5 text-[10px] font-bold text-amber-800 hover:bg-amber-200">🖱️ Scroll PC/PDF</button>
+        </div>
+        <button id="winClearOverlayBtn" class="hidden w-full rounded-lg bg-rose-50 py-1 text-[10px] font-bold text-rose-700 hover:bg-rose-100">🧹 Clear Screen Ink</button>
       </div>
     </div>
 
@@ -1766,8 +1771,13 @@
     }
     if (activeTool === 'pen' || activeTool === 'eraser') {
       const prev = currentPoints[currentPoints.length - 1];
-      if (!prev || Math.hypot(pos.x - prev.x, pos.y - prev.y) >= 1.8) {
-        currentPoints.push(pos);
+      const minStep = (e.pointerType === 'mouse' && activeTool === 'pen') ? 2.4 : 1.8;
+      if (!prev || Math.hypot(pos.x - prev.x, pos.y - prev.y) >= minStep) {
+        // Real-time mouse handwriting smoothing (filters hand jitter so mouse writing looks neat!)
+        const smoothed = (prev && e.pointerType === 'mouse' && activeTool === 'pen')
+          ? { x: prev.x * 0.42 + pos.x * 0.58, y: prev.y * 0.42 + pos.y * 0.58 }
+          : pos;
+        currentPoints.push(smoothed);
       }
       overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
       if (activeTool === 'pen') {
@@ -3161,13 +3171,50 @@
   document.getElementById('dockZoomInBtn').onclick = () => setZoom(zoomLevel + 0.2);
   document.getElementById('dockZoomOutBtn').onclick = () => setZoom(zoomLevel - 0.2);
 
+  let winPassThrough = false;
   if (window.electronAPI) {
+    const topCtrl = document.getElementById('topFloatingControls');
+    const leftDock = document.getElementById('shortcutsDock');
+    const botWrap = document.getElementById('bottomToolbarWrap');
+    const subCtrl = document.getElementById('winOverlaySubControls');
+    const clrOverlayBtn = document.getElementById('winClearOverlayBtn');
+
+    function setPassThroughUI(flag) {
+      winPassThrough = flag;
+      window.electronAPI.setClickThrough(flag);
+      document.getElementById('winPassThroughBtn').className = flag
+        ? 'flex-1 rounded-lg bg-amber-500 py-1.5 text-[10px] font-bold text-white'
+        : 'flex-1 rounded-lg bg-amber-100 py-1.5 text-[10px] font-bold text-amber-800 hover:bg-amber-200';
+      document.getElementById('winDrawModeBtn').className = !flag
+        ? 'flex-1 rounded-lg bg-blue-600 py-1.5 text-[10px] font-bold text-white'
+        : 'flex-1 rounded-lg bg-blue-100 py-1.5 text-[10px] font-bold text-blue-700 hover:bg-blue-200';
+    }
+
+    // When in Scroll PC/PDF mode, hovering over the floating toolbar temporarily allows clicking tools!
+    desktopDock.addEventListener('pointerenter', () => {
+      if (winOverlayMode && winPassThrough) window.electronAPI.setClickThrough(false);
+    });
+    desktopDock.addEventListener('pointerleave', () => {
+      if (winOverlayMode && winPassThrough) window.electronAPI.setClickThrough(true);
+    });
+
+    document.getElementById('winDrawModeBtn').onclick = () => {
+      setPassThroughUI(false);
+      showToast('Draw on Screen active!');
+    };
+    document.getElementById('winPassThroughBtn').onclick = () => {
+      setPassThroughUI(true);
+      showToast('Scroll PC / PDF active — hover toolbar anytime to draw!');
+    };
+    clrOverlayBtn.onclick = () => handleToolClick('clear');
+
     document.getElementById('winAlwaysOnTopBtn').onclick = () => {
       winAlwaysOnTop = !winAlwaysOnTop;
       window.electronAPI.setAlwaysOnTop(winAlwaysOnTop);
       document.getElementById('winAlwaysOnTopBtn').textContent = `📌 Pin Window On Top: ${winAlwaysOnTop ? 'ON' : 'OFF'}`;
       showToast(winAlwaysOnTop ? 'Window pinned on top of all apps!' : 'Window unpinned');
     };
+
     document.getElementById('winOverlayModeBtn').onclick = () => {
       winOverlayMode = !winOverlayMode;
       if (winOverlayMode && !winAlwaysOnTop) {
@@ -3176,13 +3223,23 @@
         document.getElementById('winAlwaysOnTopBtn').textContent = '📌 Pin Window On Top: ON';
       }
       window.electronAPI.setOverlayMode(winOverlayMode);
+      if (!winOverlayMode) setPassThroughUI(false);
+
+      // Hide bulky UI in Desktop Pen Mode so ONLY the floating toolbar stays on screen!
+      topCtrl.classList.toggle('hidden', winOverlayMode);
+      leftDock.classList.toggle('hidden', winOverlayMode);
+      botWrap.classList.toggle('hidden', winOverlayMode);
+      subCtrl.classList.toggle('hidden', !winOverlayMode);
+      subCtrl.classList.toggle('flex', winOverlayMode);
+      clrOverlayBtn.classList.toggle('hidden', !winOverlayMode);
+
       document.getElementById('boardScreen').classList.toggle('bg-white', !winOverlayMode);
       document.getElementById('boardScreen').classList.toggle('bg-transparent', winOverlayMode);
       document.body.classList.toggle('bg-[#121212]', !winOverlayMode);
       document.body.classList.toggle('bg-transparent', winOverlayMode);
-      document.getElementById('winOverlayModeBtn').textContent = `🪟 Screen Overlay Mode: ${winOverlayMode ? 'ON' : 'OFF'}`;
+      document.getElementById('winOverlayModeBtn').textContent = winOverlayMode ? '⬜ Back to Full Board' : '🪟 Desktop Pen Mode: OFF';
       renderAll();
-      showToast(winOverlayMode ? 'Transparent Overlay ON — draw over any app!' : 'Normal Whiteboard background');
+      showToast(winOverlayMode ? 'Desktop Pen Mode ON — draw over any PDF or Desktop!' : 'Returned to Full Whiteboard');
     };
   }
 

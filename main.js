@@ -1,8 +1,9 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 let mainWindow;
+let savedBounds = null;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -12,6 +13,7 @@ function createWindow() {
     minHeight: 600,
     title: 'WhiteBoard',
     transparent: true,
+    frame: true,
     backgroundColor: '#00000000',
     autoHideMenuBar: true,
     webPreferences: {
@@ -31,8 +33,21 @@ ipcMain.on('win:set-always-on-top', (event, flag) => {
 });
 
 ipcMain.on('win:set-overlay-mode', (event, flag) => {
+  if (!mainWindow) return;
+  if (flag) {
+    savedBounds = mainWindow.getBounds();
+    const { bounds } = screen.getPrimaryDisplay();
+    mainWindow.setAlwaysOnTop(true, 'screen-saver');
+    mainWindow.setBounds(bounds);
+  } else {
+    mainWindow.setIgnoreMouseEvents(false);
+    if (savedBounds) mainWindow.setBounds(savedBounds);
+  }
+});
+
+ipcMain.on('win:set-click-through', (event, flag) => {
   if (mainWindow) {
-    mainWindow.setAlwaysOnTop(!!flag, 'screen-saver');
+    mainWindow.setIgnoreMouseEvents(!!flag, { forward: true });
   }
 });
 
