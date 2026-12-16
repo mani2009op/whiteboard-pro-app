@@ -1,0 +1,35 @@
+name: Build Windows WhiteBoard EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies & Electron Builder
+        run: |
+          npm install
+          npm install --no-save electron@31 electron-builder@24
+
+      - name: Build Windows EXE (Portable + Installer)
+        run: |
+          npx electron-builder --win portable nsis --publish never
+
+      - name: Upload Windows EXE Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: WhiteBoard-Windows-EXE
+          path: |
+            dist/WhiteBoard-Windows-Portable.exe
+            dist/WhiteBoard-Windows-Setup.exe

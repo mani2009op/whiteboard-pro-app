@@ -1,10 +1,8 @@
-# WhiteBoard Pro — GitHub Auto Signed APK
+# WhiteBoard (Android APK + Windows EXE)
 
-## Repository Name
-`whiteboard-pro-app` (ya `WhiteBoard-App`)
+100% Free, Ad-Free WhiteBoard App with PDF/Image Annotation, Zoom In/Out, Desktop Floating Dock, Windows Screen Overlay Mode, and Unlimited Screen Recorder.
 
-## Steps to Get Your Signed APK
-1. GitHub par ek naya repository banayein: `whiteboard-pro-app`
-2. Is ZIP ko extract karke saari files (including `.github` folder!) repo mein upload/push karein.
-3. GitHub repo ke **Actions** tab mein jayein — **Build Signed WhiteBoard APK** workflow automatically chalega (ya **Run workflow** dabayein).
-4. ~3–4 minute mein build complete hone par **Artifacts** section se `WhiteBoard-signed-apk` download karein aur phone mein install karein!
+## GitHub Actions Builds
+Push to `main` (or run manually in **Actions**):
+1. **Build Signed WhiteBoard APK** -> `WhiteBoard-signed.apk` (Android)
+2. **Build Windows WhiteBoard EXE** -> `WhiteBoard-Windows-Portable.exe` & `WhiteBoard-Windows-Setup.exe` (Windows)

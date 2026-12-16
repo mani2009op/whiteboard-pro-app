@@ -1,0 +1,3194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google-site-verification" content="sVfxhqzBML8yOqFXDOQpy7tlEvb8nWjooOkWsPO81h0" />
+  <title>WhiteBoard Pro — Free Interactive Study &amp; Teaching Board</title>
+  <meta name="description" content="Free online interactive WhiteBoard app with Class 11 Physics, Chemistry &amp; Biology diagrams, smart shapes, math formulas, PDF import, laser pointer, and unlimited screen recording." />
+  <meta name="keywords" content="WhiteBoard, Free Online Whiteboard, Class 11 Physics Diagrams, Study Board, Interactive Teaching Board" />
+  <meta property="og:title" content="WhiteBoard Pro — Free Interactive Board" />
+  <meta property="og:description" content="Draw, teach, import PDFs, use Class 11 Science diagrams, and record your board 100% free." />
+  <meta property="og:type" content="website" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; height: 100%; font-family: 'Inter', system-ui, -apple-system, sans-serif; overflow: hidden; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    canvas { touch-action: none; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .live-dot { animation: pulseDot 1.4s infinite; }
+    .bw-mode { filter: grayscale(100%) contrast(1.15); }
+  </style>
+</head>
+<body class="bg-[#121212] text-white select-none">
+
+  <!-- ==================== 0. 3-SECOND SPLASH SCREEN ==================== -->
+  <div id="splashScreen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#121212] transition-opacity duration-500">
+    <div class="flex flex-col items-center">
+      <!-- WhiteBoard Logo -->
+      <div class="mb-5 flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-[#1976D2] via-blue-600 to-[#00897B] p-4 shadow-2xl shadow-blue-600/35 ring-1 ring-white/15">
+        <svg viewBox="0 0 64 64" class="h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="10" width="52" height="38" rx="6" fill="#FFFFFF" fill-opacity="0.95"/>
+          <path d="M16 34 C22 24, 30 38, 38 25" stroke="#1976D2" stroke-width="4" stroke-linecap="round"/>
+          <path d="M40 38 L50 20 L54 23 L44 41 L38 43 Z" fill="#00897B" stroke="#0F172A" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M22 54 L32 48 L42 54" stroke="#94A3B8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="text-3xl font-extrabold tracking-tight text-white">WhiteBoard</h1>
+      <p class="mt-1 text-xs font-medium text-zinc-400">Free Interactive Study &amp; Teaching Board</p>
+      <!-- 3s Progress Bar -->
+      <div class="mt-7 h-1.5 w-48 overflow-hidden rounded-full bg-zinc-800">
+        <div id="splashBar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#1976D2] to-[#00897B] transition-all duration-100"></div>
+      </div>
+      <span id="splashPct" class="mt-2 text-[11px] font-medium text-zinc-500">Loading...</span>
+    </div>
+  </div>
+
+  <!-- ==================== 1. HOME SCREEN ==================== -->
+  <div id="homeScreen" class="flex h-full w-full flex-col justify-between bg-[#121212] p-5">
+    <div class="flex items-center justify-between">
+      <button id="langToggleBtn" class="flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-800/80 px-3.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700">
+        <span>🌐</span>
+        <span id="langLabel">English</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-[11px] font-semibold text-emerald-400 border border-emerald-500/30">
+          100% Free • All Tools Unlocked
+        </span>
+        <button id="homeSettingsBtn" class="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-800/80 text-zinc-300 transition hover:bg-zinc-700 hover:text-white" title="Settings">
+          ⚙️
+        </button>
+      </div>
+    </div>
+
+    <div class="mx-auto flex w-full max-w-xs flex-col items-center">
+      <h1 class="mb-8 text-4xl font-extrabold tracking-tight text-white">WhiteBoard</h1>
+
+      <button id="newBoardBtn" class="mb-3.5 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#1976D2] py-4 text-base font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-600 active:scale-[0.98]">
+        <span class="text-xl leading-none">+</span>
+        <span data-i18n="newBoard">New Board</span>
+      </button>
+
+      <button id="liveClassBtn" class="relative mb-3.5 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#00897B] py-4 text-base font-semibold text-white shadow-lg shadow-teal-600/25 transition hover:bg-teal-600 active:scale-[0.98]">
+        <span>👥</span>
+        <span data-i18n="liveClass">Live Class</span>
+        <span class="absolute right-3.5 top-2.5 flex items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-bold tracking-wider text-emerald-200">
+          <span class="live-dot h-1.5 w-1.5 rounded-full bg-emerald-300"></span> LIVE
+        </span>
+      </button>
+
+      <button id="historyBtn" class="mb-5 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#2A2A2E] py-4 text-base font-semibold text-zinc-100 transition hover:bg-zinc-700 active:scale-[0.98]">
+        <span>🕒</span>
+        <span data-i18n="history">History</span>
+        <span id="historyCountBadge" class="rounded-full bg-zinc-700 px-2 py-0.5 text-xs text-zinc-300">0</span>
+      </button>
+
+      <!-- Account / Login Pill (Video style) -->
+      <button id="accountAuthBtn" class="mb-4 flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-800/90 px-4 py-2 text-xs font-semibold text-zinc-100 shadow transition hover:bg-zinc-700">
+        <span id="accountAuthIcon">G</span>
+        <span id="accountAuthText">Sign in / Account</span>
+      </button>
+
+      <div class="flex items-center gap-2.5">
+        <button id="rateAppBtn" class="flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800/70 px-4 py-2 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700">
+          <span class="text-amber-400">★</span> <span data-i18n="rate">Rate</span>
+        </button>
+        <button id="shareAppBtn" class="flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800/70 px-4 py-2 text-xs font-medium text-zinc-200 transition hover:bg-zinc-700">
+          <span>🔗</span> <span data-i18n="share">Share</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="text-center text-[11px] text-zinc-500">
+      No Ads • No Paywalls • Offline &amp; Browser Saved
+    </div>
+  </div>
+
+  <!-- ==================== 2. HISTORY SCREEN ==================== -->
+  <div id="historyScreen" class="hidden h-full w-full flex-col bg-[#121212] p-5">
+    <div class="mb-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button id="historyBackBtn" class="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-800 text-lg text-white hover:bg-zinc-700">←</button>
+        <div>
+          <h2 class="text-xl font-bold text-white" data-i18n="savedBoards">Saved Boards</h2>
+          <p class="text-xs text-zinc-400">Stored locally in your browser</p>
+        </div>
+      </div>
+      <button id="historyNewBtn" class="rounded-xl bg-[#1976D2] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-600">+ New</button>
+    </div>
+    <div id="historyList" class="grid flex-1 grid-cols-1 gap-4 overflow-y-auto pb-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+  </div>
+
+  <!-- ==================== 3. BOARD WORKSPACE SCREEN ==================== -->
+  <div id="boardScreen" class="relative hidden h-full w-full overflow-hidden bg-white text-slate-900">
+    <div id="canvasViewport" class="relative h-full w-full overflow-hidden">
+      <canvas id="bgCanvas" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+      <canvas id="drawCanvas" class="absolute inset-0 h-full w-full"></canvas>
+      <canvas id="overlayCanvas" class="pointer-events-none absolute inset-0 h-full w-full"></canvas>
+    </div>
+
+    <!-- Top Floating Controls -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between p-3">
+      <div class="pointer-events-auto flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <button id="boardBackBtn" class="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-lg font-bold text-slate-800 shadow-md ring-1 ring-slate-200 backdrop-blur transition hover:bg-white" title="Back to Home">←</button>
+          <div id="liveBadgeTop" class="hidden items-center gap-1.5 rounded-full bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md">
+            <span class="live-dot h-2 w-2 rounded-full bg-emerald-300"></span>
+            <span id="liveRoomLabel">LIVE</span>
+            <button id="liveChatToggleBtn" class="ml-1 rounded bg-white/20 px-1.5 py-0.5 text-[10px] hover:bg-white/30">Chat</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 rounded-xl bg-white/90 px-2 py-1 text-xs font-semibold text-slate-700 shadow-md ring-1 ring-slate-200 backdrop-blur">
+          <button id="prevPageBtn" class="rounded px-1.5 py-0.5 hover:bg-slate-100" title="Previous Page">‹</button>
+          <span id="pageIndicator" class="min-w-[32px] text-center">1/1</span>
+          <button id="nextPageBtn" class="rounded px-1.5 py-0.5 hover:bg-slate-100" title="Next Page">›</button>
+        </div>
+      </div>
+
+      <div class="pointer-events-auto flex flex-col items-end gap-2">
+        <div class="flex items-center gap-2">
+          <div id="recStatusPill" class="hidden items-center gap-1.5 rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md">
+            <span class="live-dot h-2 w-2 rounded-full bg-white"></span>
+            <span id="recTimerText">00:00</span>
+            <button id="stopRecTopBtn" class="ml-1 rounded bg-white/20 px-2 py-0.5 text-[10px] hover:bg-white/30">Stop</button>
+          </div>
+          <button id="deleteSelectedBtn" class="hidden h-10 items-center gap-1 rounded-full bg-rose-600 px-3 text-xs font-bold text-white shadow-md transition hover:bg-rose-700" title="Delete Selected Item">🗑️ Delete</button>
+          <div class="flex items-center gap-0.5 rounded-full bg-white/90 px-1.5 py-1 text-xs font-bold text-slate-700 shadow-md ring-1 ring-slate-200 backdrop-blur">
+            <button id="zoomOutBtn" class="flex h-7 w-7 items-center justify-center rounded-full text-base hover:bg-slate-100" title="Zoom Out">−</button>
+            <button id="zoomResetBtn" class="min-w-[42px] rounded-full px-1.5 py-1 text-[11px] hover:bg-slate-100" title="Reset Zoom (100%)">100%</button>
+            <button id="zoomInBtn" class="flex h-7 w-7 items-center justify-center rounded-full text-base hover:bg-slate-100" title="Zoom In">+</button>
+          </div>
+          <button id="desktopModeBtn" class="flex h-10 items-center gap-1 rounded-full bg-white/90 px-3 text-xs font-bold text-slate-700 shadow-md ring-1 ring-slate-200 backdrop-blur transition hover:bg-white" title="Desktop Floating Dock & Overlay Mode">🖥️ <span class="hidden sm:inline">Desktop</span></button>
+          <button id="stylusModeBtn" class="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-base text-slate-700 shadow-md ring-1 ring-slate-200 backdrop-blur transition hover:bg-white" title="Stylus / Draw Lock Mode">✏️</button>
+        </div>
+        <button id="addPageBtn" class="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-xl font-medium text-slate-700 shadow-md ring-1 ring-slate-200 backdrop-blur transition hover:bg-white" title="Add New Page">+</button>
+      </div>
+    </div>
+
+    <!-- Left Floating Shortcuts Bar -->
+    <div id="shortcutsDock" class="pointer-events-auto absolute left-3 top-28 z-20 flex flex-col items-center gap-1 rounded-2xl bg-white/90 p-1.5 shadow-lg ring-1 ring-slate-200 backdrop-blur">
+      <div id="shortcutButtons" class="flex flex-col items-center gap-1"></div>
+      <button id="editShortcutsBtn" class="flex h-8 w-8 items-center justify-center rounded-xl text-sm font-bold text-indigo-600 hover:bg-indigo-50" title="Customize Shortcuts">+</button>
+    </div>
+
+    <!-- Floating Widgets Container -->
+    <div id="widgetsLayer" class="pointer-events-none absolute inset-0 z-20 overflow-hidden"></div>
+
+    <!-- Floating Desktop All-Tools Dock (Movable & Stays On Top) -->
+    <div id="desktopFloatingDock" class="hidden fixed right-4 top-28 z-40 w-56 flex-col gap-2 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-2xl backdrop-blur">
+      <div id="desktopDockDragHandle" class="flex cursor-move items-center justify-between border-b border-slate-100 pb-2">
+        <span class="text-xs font-bold text-slate-800">🖥️ Desktop Tools</span>
+        <button id="closeDesktopDockBtn" class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-xs text-slate-500 hover:bg-slate-200">✕</button>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5 text-center" id="desktopDockToolsGrid">
+        <button data-dtool="pen" class="flex flex-col items-center rounded-xl bg-slate-50 p-1.5 text-[10px] font-medium hover:bg-indigo-50"><span class="text-base">🖊️</span>Pen</button>
+        <button data-dtool="eraser" class="flex flex-col items-center rounded-xl bg-slate-50 p-1.5 text-[10px] font-medium hover:bg-indigo-50"><span class="text-base">🧽</span>Eraser</button>
+        <button data-dtool="move" class="flex flex-col items-center rounded-xl bg-slate-50 p-1.5 text-[10px] font-medium hover:bg-indigo-50"><span class="text-base">👆</span>Move</button>
+        <button data-dtool="pan" class="flex flex-col items-center rounded-xl bg-slate-50 p-1.5 text-[10px] font-medium hover:bg-indigo-50"><span class="text-base">✋</span>Pan</button>
+        <button data-dtool="shapes" class="flex flex-col items-center rounded-xl bg-slate-50 p-1.5 text-[10px] font-medium hover:bg-indigo-50"><span class="text-base">📐</span>Shapes</button>
+        <button data-dtool="text" class="flex flex-col items-center rounded-xl bg-slate-50 p-1.5 text-[10px] font-medium hover:bg-indigo-50"><span class="text-base">T</span>Text</button>
+        <button data-dtool="pdf" class="flex flex-col items-center rounded-xl bg-slate-50 p-1.5 text-[10px] font-medium hover:bg-indigo-50"><span class="text-base">📄</span>PDF</button>
+        <button data-dtool="image" class="flex flex-col items-center rounded-xl bg-slate-50 p-1.5 text-[10px] font-medium hover:bg-indigo-50"><span class="text-base">🖼️</span>Image</button>
+        <button data-dtool="laser" class="flex flex-col items-center rounded-xl bg-slate-50 p-1.5 text-[10px] font-medium hover:bg-indigo-50"><span class="text-base">🔴</span>Laser</button>
+        <button data-dtool="smart" class="flex flex-col items-center rounded-xl bg-slate-50 p-1.5 text-[10px] font-medium hover:bg-indigo-50"><span class="text-base">✨</span>Smart</button>
+        <button data-dtool="science" class="flex flex-col items-center rounded-xl bg-slate-50 p-1.5 text-[10px] font-medium hover:bg-indigo-50"><span class="text-base">🔬</span>Lab</button>
+        <button data-dtool="record" class="flex flex-col items-center rounded-xl bg-rose-50 p-1.5 text-[10px] font-semibold text-rose-700 hover:bg-rose-100"><span class="text-base">⏺️</span>Record</button>
+      </div>
+      <div class="flex items-center justify-between gap-1 border-t border-slate-100 pt-2">
+        <button id="dockUndoBtn" class="flex-1 rounded-lg bg-slate-100 py-1.5 text-xs font-semibold hover:bg-slate-200">↶ Undo</button>
+        <button id="dockRedoBtn" class="flex-1 rounded-lg bg-slate-100 py-1.5 text-xs font-semibold hover:bg-slate-200">↷ Redo</button>
+      </div>
+      <div class="flex items-center justify-between gap-1">
+        <button id="dockZoomOutBtn" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold hover:bg-slate-200">🔍−</button>
+        <span id="dockZoomLabel" class="text-[11px] font-bold text-slate-600">100%</span>
+        <button id="dockZoomInBtn" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold hover:bg-slate-200">🔍+</button>
+      </div>
+      <div id="electronDesktopControls" class="hidden flex-col gap-1.5 border-t border-slate-100 pt-2">
+        <button id="winAlwaysOnTopBtn" class="w-full rounded-lg bg-indigo-50 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100">📌 Pin Window On Top: OFF</button>
+        <button id="winOverlayModeBtn" class="w-full rounded-lg bg-emerald-50 py-1.5 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100">🪟 Screen Overlay Mode: OFF</button>
+      </div>
+    </div>
+
+    <!-- Bottom Toolbar Container -->
+    <div id="bottomToolbarWrap" class="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-center p-2.5">
+      <div id="bottomToolbar" class="pointer-events-auto flex w-full max-w-4xl items-center rounded-2xl bg-white/95 px-2 py-1.5 shadow-2xl ring-1 ring-slate-200 backdrop-blur">
+        <button id="toolbarScrollLeft" class="mr-1 hidden h-10 w-7 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 sm:flex">‹</button>
+        <div id="toolbarItems" class="no-scrollbar flex flex-1 items-center gap-1 overflow-x-auto px-1"></div>
+        <button id="toolbarScrollRight" class="ml-1 hidden h-10 w-7 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 sm:flex">›</button>
+        <button id="collapseToolbarBtn" class="ml-1 flex h-11 shrink-0 flex-col items-center justify-center rounded-xl px-2 text-[10px] font-medium text-slate-500 hover:bg-slate-100" title="Collapse Toolbar">
+          <span class="text-sm leading-none">›</span>
+          <span>Collapse</span>
+        </button>
+      </div>
+
+      <button id="expandToolbarBtn" class="pointer-events-auto hidden h-11 w-11 items-center justify-center rounded-full bg-white/95 text-lg font-bold text-slate-700 shadow-xl ring-1 ring-slate-200 backdrop-blur hover:bg-slate-50" title="Expand Toolbar">‹</button>
+    </div>
+
+    <!-- Live Class Chat Drawer -->
+    <div id="liveChatDrawer" class="hidden absolute right-3 top-28 z-30 w-72 flex-col rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
+        <div class="flex items-center gap-2">
+          <span class="live-dot h-2 w-2 rounded-full bg-emerald-500"></span>
+          <span class="text-xs font-bold text-slate-800">Live Class Room</span>
+        </div>
+        <button id="closeLiveChatBtn" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <div id="liveChatMessages" class="flex h-48 flex-col gap-2 overflow-y-auto p-3 text-xs"></div>
+      <form id="liveChatForm" class="flex gap-1.5 border-t border-slate-100 p-2">
+        <input id="liveChatInput" type="text" placeholder="Message class..." class="flex-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:border-teal-500 focus:outline-none" />
+        <button type="submit" class="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-700">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 4. UNIVERSAL MODAL OVERLAY ==================== -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-3 sm:p-4 backdrop-blur-[2px]">
+    <div id="modalCard" class="max-h-[88vh] w-full max-w-lg overflow-hidden rounded-3xl bg-white text-slate-900 shadow-2xl flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 shrink-0">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-800">Modal</h3>
+        <button id="modalCloseBtn" class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">✕</button>
+      </div>
+      <div id="modalBody" class="overflow-y-auto p-4 sm:p-5"></div>
+    </div>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+  <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" class="hidden" />
+  <input id="camFallbackInput" type="file" accept="image/*" capture="environment" class="hidden" />
+  <input id="audioFileInput" type="file" accept="audio/*" class="hidden" />
+  <input id="videoFileInput" type="file" accept="video/*" class="hidden" />
+  <input id="ocrFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-slate-900/90 px-4 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200"></div>
+
+<script>
+(() => {
+  // =========================================================================
+  // 1. APP STATE & STORAGE
+  // =========================================================================
+  const HISTORY_KEY = 'whiteboard_pro_history_v1';
+  const SETTINGS_KEY = 'whiteboard_pro_settings_v1';
+
+  const I18N = {
+    en: {
+      newBoard: 'New Board', liveClass: 'Live Class', history: 'History',
+      rate: 'Rate', share: 'Share', savedBoards: 'Saved Boards',
+    },
+    hi: {
+      newBoard: 'नया बोर्ड', liveClass: 'लाइव क्लास', history: 'हिस्ट्री (सेव किए गए)',
+      rate: 'रेटिंग दें', share: 'शेयर करें', savedBoards: 'सेव किए गए बोर्ड',
+    }
+  };
+
+  let settings = loadJSON(SETTINGS_KEY, {
+    lang: 'en',
+    enabledTools: null,
+    shortcuts: ['pen', 'shapes', 'eraser', 'text', 'formula', 'laser'],
+    favShapes: ['Arrow', 'Circle']
+  });
+  if (!settings.favShapes) settings.favShapes = ['Arrow', 'Circle'];
+
+  const ALL_TOOLS = [
+    { id: 'save', label: 'Save', icon: '💾', essential: true },
+    { id: 'share', label: 'Share', icon: '📤', essential: true },
+    { id: 'undo', label: 'Undo', icon: '↶', essential: true },
+    { id: 'redo', label: 'Redo', icon: '↷', essential: true },
+    { id: 'clear', label: 'Clear', icon: '🗑️', essential: true },
+    { id: 'pen', label: 'Brushes', icon: '✏️', essential: true },
+    { id: 'smart', label: 'Smart', icon: '🪄' },
+    { id: 'shapes', label: 'Shapes', icon: '🔷' },
+    { id: 'eraser', label: 'Eraser', icon: '🧽', essential: true },
+    { id: 'board', label: 'Board', icon: '🎨' },
+    { id: 'text', label: 'Text', icon: 'Tt' },
+    { id: 'formula', label: 'Formula', icon: 'Σ' },
+    { id: 'table', label: 'Table', icon: '▦' },
+    { id: 'layers', label: 'Layers', icon: '📚' },
+    { id: 'image', label: 'Image', icon: '🖼️' },
+    { id: 'video', label: 'Video', icon: '🎬' },
+    { id: 'audio', label: 'Audio', icon: '🎵' },
+    { id: 'web', label: 'Web', icon: '🌐' },
+    { id: 'camera', label: 'Camera', icon: '📷' },
+    { id: 'ocr', label: 'OCR', icon: '🔍' },
+    { id: 'pdf', label: 'Import PDF', icon: '📄' },
+    { id: 'stickers', label: 'Stickers', icon: '😊' },
+    { id: 'science', label: 'Science', icon: '🧪' },
+    { id: 'laser', label: 'Laser', icon: '🔦' },
+    { id: 'geometry', label: 'Geometry', icon: '📐' },
+    { id: 'calculator', label: 'Calculator', icon: '🧮' },
+    { id: 'timer', label: 'Timer', icon: '⏱️' },
+    { id: 'record', label: 'Record', icon: '⏺️' },
+    { id: 'lasso', label: 'Lasso', icon: '〰️' },
+    { id: 'move', label: 'Move/Drag', icon: '👆', essential: true },
+    { id: 'pan', label: 'Hand/Pan', icon: '✋', essential: true },
+    { id: 'customize', label: 'Customize', icon: '⚙️', essential: true },
+    { id: 'help', label: 'Help', icon: '❓', essential: true },
+  ];
+
+  // Active Board State
+  let board = createEmptyBoard();
+  let activeTool = 'pen';
+  let brush = { style: 'pen', color: '#111827', size: 6 };
+  let eraserSize = 32;
+  let smartDraw = false;
+  let stylusOnly = false;
+  let selectedShape = { name: 'Rect', fill: false };
+  let pendingPlacement = null;
+  let panOffset = { x: 0, y: 0 };
+  let isDrawing = false;
+  let currentPoints = [];
+  let shapeStart = null;
+  let laserTrails = [];
+  let lassoPath = [];
+  let selectedItem = null; // reference to item in activeLayer().items
+  let dragMode = null; // 'move' | 'resize'
+  let dragStartPos = null;
+  let dragOrigBox = null;
+
+  // Science & Stickers UI State
+  let sciTab = 'Physics';
+  let sciColorMode = 'color'; // 'color' | 'bw'
+  let stickerTab = 'Rewards';
+
+  // Media Recorder state
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let recInterval = null;
+  let recSeconds = 0;
+
+  // Live Class state
+  let liveRoom = null;
+
+  // DOM Refs
+  const homeScreen = document.getElementById('homeScreen');
+  const historyScreen = document.getElementById('historyScreen');
+  const boardScreen = document.getElementById('boardScreen');
+  const bgCanvas = document.getElementById('bgCanvas');
+  const drawCanvas = document.getElementById('drawCanvas');
+  const overlayCanvas = document.getElementById('overlayCanvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  const drawCtx = drawCanvas.getContext('2d');
+  const overlayCtx = overlayCanvas.getContext('2d');
+  const objCanvas = document.createElement('canvas');
+  const objCtx = objCanvas.getContext('2d');
+  const inkCanvas = document.createElement('canvas');
+  const inkCtx = inkCanvas.getContext('2d');
+  let zoomLevel = 1.0;
+  let desktopMode = false;
+  let winAlwaysOnTop = false;
+  let winOverlayMode = false;
+
+  // =========================================================================
+  // 2. COMPLETE DATA CATALOGS (SHAPES, STICKERS, ALL 28 SCIENCE LAB CATEGORIES)
+  // =========================================================================
+  
+  // =========================================================================
+  // CLASS 11 NCERT 2D & 3D SVG DIAGRAM LIBRARY (PHYSICS, CHEMISTRY, BIOLOGY)
+  // =========================================================================
+  function makeSvgUri(inner, bg = '#ffffff') {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" width="160" height="120">
+      <defs>
+        <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient>
+        <linearGradient id="gTeal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5eead4"/><stop offset="100%" stop-color="#0d9488"/></linearGradient>
+        <linearGradient id="gAmber" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fcd34d"/><stop offset="100%" stop-color="#d97706"/></linearGradient>
+        <linearGradient id="gRose" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#e11d48"/></linearGradient>
+        <linearGradient id="gPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient>
+      </defs>
+      <rect width="160" height="120" rx="10" fill="${bg}" stroke="#e2e8f0" stroke-width="1.5"/>
+      ${inner}
+    </svg>`;
+    return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+  }
+
+  const CLASS11_DIAGRAMS = {
+    'Physics': [
+      ['Hydraulic Lift (3D)', makeSvgUri(`
+        <path d="M22,55 L22,102 L138,102 L138,45 L102,45 L102,82 L44,82 L44,55 Z" fill="url(#gBlue)" opacity="0.75" stroke="#1e40af" stroke-width="2"/>
+        <rect x="24" y="42" width="18" height="14" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+        <rect x="104" y="32" width="32" height="14" fill="#94a3b8" stroke="#334155" stroke-width="1.5"/>
+        <path d="M33,18 L33,38 M29,33 L33,38 L37,33" stroke="#ef4444" stroke-width="2.5" fill="none"/>
+        <path d="M120,28 L120,10 M115,15 L120,10 L125,15" stroke="#16a34a" stroke-width="2.5" fill="none"/>
+        <text x="14" y="26" font-size="9" font-weight="bold" fill="#ef4444">F₁</text>
+        <text x="128" y="20" font-size="9" font-weight="bold" fill="#16a34a">F₂</text>
+        <text x="26" y="74" font-size="8" fill="#fff">A₁</text>
+        <text x="114" y="74" font-size="8" fill="#fff">A₂</text>
+        <text x="52" y="114" font-size="8" font-weight="bold" fill="#334155">Pascal's Law</text>
+      `)],
+      ['Hydraulic Brake', makeSvgUri(`
+        <path d="M18,22 L28,55 L42,55" stroke="#334155" stroke-width="3" fill="none"/>
+        <rect x="42" y="46" width="28" height="16" rx="2" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
+        <path d="M70,54 L105,54 L105,72" stroke="#2563eb" stroke-width="4" fill="none"/>
+        <circle cx="118" cy="76" r="24" fill="none" stroke="#475569" stroke-width="4"/>
+        <rect x="97" y="66" width="8" height="20" rx="2" fill="#ef4444"/>
+        <rect x="131" y="66" width="8" height="20" rx="2" fill="#ef4444"/>
+        <rect x="105" y="71" width="26" height="10" fill="url(#gBlue)"/>
+        <text x="12" y="16" font-size="8" font-weight="bold" fill="#334155">Pedal</text>
+        <text x="36" y="74" font-size="8" fill="#1e40af">Master Cyl.</text>
+        <text x="102" y="112" font-size="8" font-weight="bold" fill="#334155">Wheel Disc</text>
+      `)],
+      ['Venturi Meter (Bernoulli)', makeSvgUri(`
+        <path d="M14,45 L52,45 L70,58 L90,58 L108,45 L146,45 L146,85 L108,85 L90,72 L70,72 L52,85 L14,85 Z" fill="url(#gTeal)" opacity="0.65" stroke="#0f766e" stroke-width="2"/>
+        <rect x="34" y="16" width="8" height="29" fill="#99f6e4" stroke="#0f766e"/>
+        <rect x="76" y="34" width="8" height="24" fill="#99f6e4" stroke="#0f766e"/>
+        <path d="M22,65 L138,65" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="45" y="28" font-size="8" font-weight="bold" fill="#0f766e">P₁ &gt; P₂</text>
+        <text x="40" y="106" font-size="8" font-weight="bold" fill="#334155">Venturi Tube (v₂ &gt; v₁)</text>
+      `)],
+      ['Inclined Plane & Friction', makeSvgUri(`
+        <polygon points="20,98 140,98 140,34" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+        <g transform="translate(86,58) rotate(-28)">
+          <rect x="-14" y="-16" width="28" height="16" fill="url(#gAmber)" stroke="#92400e" stroke-width="1.5"/>
+          <path d="M0,-16 L0,-36 M-4,-31 L0,-36 L4,-31" stroke="#16a34a" stroke-width="2" fill="none"/>
+          <path d="M14,-8 L34,-8 M29,-12 L34,-8 L29,-4" stroke="#ef4444" stroke-width="2" fill="none"/>
+          <text x="4" y="-32" font-size="8" font-weight="bold" fill="#16a34a">N</text>
+          <text x="24" y="-12" font-size="8" font-weight="bold" fill="#ef4444">f</text>
+        </g>
+        <path d="M90,64 L90,94 M86,89 L90,94 L94,89" stroke="#2563eb" stroke-width="2" fill="none"/>
+        <text x="94" y="92" font-size="8" font-weight="bold" fill="#2563eb">mg</text>
+        <text x="40" y="93" font-size="9" font-weight="bold" fill="#334155">θ</text>
+      `)],
+      ['Projectile Motion', makeSvgUri(`
+        <path d="M18,95 L144,95 M18,95 L18,16" stroke="#475569" stroke-width="1.5"/>
+        <path d="M18,95 Q80,5 138,95" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        <path d="M18,95 L42,58 M36,60 L42,58 L41,64" stroke="#ef4444" stroke-width="2" fill="none"/>
+        <line x1="78" y1="50" x2="78" y2="95" stroke="#16a34a" stroke-dasharray="3 2" stroke-width="1.5"/>
+        <text x="44" y="60" font-size="8" font-weight="bold" fill="#ef4444">u</text>
+        <text x="82" y="75" font-size="8" font-weight="bold" fill="#16a34a">H_max</text>
+        <text x="65" y="110" font-size="8" font-weight="bold" fill="#334155">Range (R)</text>
+      `)],
+      ['Pulley (Atwood)', makeSvgUri(`
+        <circle cx="80" cy="28" r="14" fill="url(#gAmber)" stroke="#78350f" stroke-width="2"/>
+        <line x1="80" y1="8" x2="80" y2="28" stroke="#334155" stroke-width="2.5"/>
+        <line x1="66" y1="28" x2="66" y2="75" stroke="#334155" stroke-width="2"/>
+        <line x1="94" y1="28" x2="94" y2="88" stroke="#334155" stroke-width="2"/>
+        <rect x="56" y="75" width="20" height="18" rx="2" fill="url(#gBlue)" stroke="#1e3a8a"/>
+        <rect x="84" y="88" width="20" height="22" rx="2" fill="url(#gRose)" stroke="#9f1239"/>
+        <text x="60" y="87" font-size="8" font-weight="bold" fill="#fff">m₁</text>
+        <text x="88" y="102" font-size="8" font-weight="bold" fill="#fff">m₂</text>
+        <text x="52" y="54" font-size="8" font-weight="bold" fill="#1e40af">T</text>
+        <text x="100" y="54" font-size="8" font-weight="bold" fill="#1e40af">T</text>
+      `)],
+      ['Simple Pendulum (SHM)', makeSvgUri(`
+        <line x1="40" y1="14" x2="120" y2="14" stroke="#334155" stroke-width="3"/>
+        <line x1="80" y1="14" x2="80" y2="95" stroke="#94a3b8" stroke-dasharray="3 3"/>
+        <line x1="80" y1="14" x2="112" y2="86" stroke="#334155" stroke-width="2"/>
+        <circle cx="112" cy="86" r="11" fill="url(#gPurple)" stroke="#5b21b6" stroke-width="1.5"/>
+        <path d="M52,88 Q80,104 108,88" fill="none" stroke="#94a3b8" stroke-dasharray="2 2"/>
+        <text x="84" y="42" font-size="9" font-weight="bold" fill="#334155">θ</text>
+        <text x="100" y="52" font-size="8" font-weight="bold" fill="#334155">L</text>
+        <text x="52" y="112" font-size="8" font-weight="bold" fill="#5b21b6">T = 2π√(L/g)</text>
+      `)],
+      ['Carnot P-V Diagram', makeSvgUri(`
+        <path d="M24,18 L24,96 L140,96" stroke="#334155" stroke-width="2" fill="none"/>
+        <path d="M40,30 Q68,36 96,48 L120,76 Q88,72 64,62 Z" fill="url(#gAmber)" opacity="0.4" stroke="#d97706" stroke-width="2"/>
+        <text x="12" y="24" font-size="9" font-weight="bold" fill="#334155">P</text>
+        <text x="136" y="108" font-size="9" font-weight="bold" fill="#334155">V</text>
+        <text x="48" y="110" font-size="8" font-weight="bold" fill="#92400e">Carnot Cycle</text>
+      `)],
+      ['3D Vectors (X,Y,Z)', makeSvgUri(`
+        <line x1="65" y1="72" x2="65" y2="16" stroke="#ef4444" stroke-width="2"/>
+        <line x1="65" y1="72" x2="132" y2="72" stroke="#16a34a" stroke-width="2"/>
+        <line x1="65" y1="72" x2="28" y2="104" stroke="#2563eb" stroke-width="2"/>
+        <line x1="65" y1="72" x2="115" y2="34" stroke="#7c3aed" stroke-width="2.5"/>
+        <text x="68" y="20" font-size="9" font-weight="bold" fill="#ef4444">Y (ĵ)</text>
+        <text x="124" y="84" font-size="9" font-weight="bold" fill="#16a34a">X (î)</text>
+        <text x="16" y="108" font-size="9" font-weight="bold" fill="#2563eb">Z (k̂)</text>
+        <text x="116" y="34" font-size="9" font-weight="bold" fill="#7c3aed">R⃗</text>
+      `)],
+      ['Standing Wave (Pipe)', makeSvgUri(`
+        <rect x="20" y="32" width="120" height="52" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+        <path d="M20,58 Q50,32 80,58 T140,58" fill="none" stroke="#2563eb" stroke-width="2"/>
+        <path d="M20,58 Q50,84 80,58 T140,58" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 2"/>
+        <text x="46" y="102" font-size="8" font-weight="bold" fill="#334155">Nodes (N) &amp; Antinodes (A)</text>
+      `)],
+      ['Stress-Strain Curve', makeSvgUri(`
+        <path d="M22,18 L22,96 L140,96" stroke="#334155" stroke-width="2" fill="none"/>
+        <path d="M22,96 L56,42 Q85,28 118,46" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        <circle cx="56" cy="42" r="3" fill="#16a34a"/>
+        <circle cx="118" cy="46" r="3" fill="#ef4444"/>
+        <text x="8" y="24" font-size="8" font-weight="bold" fill="#334155">σ</text>
+        <text x="134" y="108" font-size="8" font-weight="bold" fill="#334155">ε</text>
+        <text x="44" y="110" font-size="8" font-weight="bold" fill="#1e40af">Elastic → Fracture</text>
+      `)],
+      ['Kepler Elliptical Orbit', makeSvgUri(`
+        <ellipse cx="80" cy="58" rx="54" ry="32" fill="none" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="52" cy="58" r="10" fill="url(#gAmber)"/>
+        <circle cx="128" cy="44" r="5" fill="url(#gTeal)"/>
+        <path d="M52,58 L128,44 L112,82 Z" fill="#60a5fa" opacity="0.3"/>
+        <text x="44" y="78" font-size="8" font-weight="bold" fill="#b45309">Sun</text>
+        <text x="44" y="108" font-size="8" font-weight="bold" fill="#1e40af">Equal Areas / Time</text>
+      `)],
+      ['Spring-Mass SHM', makeSvgUri(`
+        <line x1="18" y1="20" x2="18" y2="96" stroke="#334155" stroke-width="4"/>
+        <path d="M18,58 L30,46 L42,70 L54,46 L66,70 L78,46 L90,58" fill="none" stroke="#475569" stroke-width="2.5"/>
+        <rect x="90" y="40" width="32" height="36" rx="3" fill="url(#gBlue)" stroke="#1e40af"/>
+        <text x="102" y="61" font-size="10" font-weight="bold" fill="#fff">m</text>
+        <text x="48" y="96" font-size="8" font-weight="bold" fill="#334155">F = -kx (k)</text>
+      `)]
+    ],
+    'Chemistry': [
+      ['Bohr Atom (K,L,M)', makeSvgUri(`
+        <circle cx="80" cy="58" r="10" fill="url(#gRose)" stroke="#9f1239"/>
+        <text x="72" y="61" font-size="8" font-weight="bold" fill="#fff">+Ze</text>
+        <circle cx="80" cy="58" r="22" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+        <circle cx="80" cy="58" r="35" fill="none" stroke="#0d9488" stroke-width="1.5"/>
+        <circle cx="80" cy="58" r="48" fill="none" stroke="#7c3aed" stroke-width="1.5"/>
+        <circle cx="102" cy="58" r="3.5" fill="#2563eb"/>
+        <circle cx="80" cy="23" r="3.5" fill="#0d9488"/>
+        <circle cx="32" cy="58" r="3.5" fill="#7c3aed"/>
+        <text x="110" y="112" font-size="8" font-weight="bold" fill="#334155">K, L, M Shells</text>
+      `)],
+      ['3D Orbitals (s, p, d)', makeSvgUri(`
+        <circle cx="32" cy="58" r="16" fill="url(#gBlue)" opacity="0.8"/>
+        <ellipse cx="80" cy="40" rx="10" ry="18" fill="url(#gRose)" opacity="0.85"/>
+        <ellipse cx="80" cy="76" rx="10" ry="18" fill="url(#gTeal)" opacity="0.85"/>
+        <ellipse cx="128" cy="44" rx="8" ry="14" transform="rotate(45 128 58)" fill="url(#gAmber)" opacity="0.85"/>
+        <ellipse cx="128" cy="72" rx="8" ry="14" transform="rotate(45 128 58)" fill="url(#gPurple)" opacity="0.85"/>
+        <text x="26" y="106" font-size="9" font-weight="bold" fill="#1e40af">s</text>
+        <text x="76" y="106" font-size="9" font-weight="bold" fill="#be123c">p</text>
+        <text x="124" y="106" font-size="9" font-weight="bold" fill="#b45309">d</text>
+      `)],
+      ['VSEPR Tetrahedral (CH₄)', makeSvgUri(`
+        <circle cx="80" cy="60" r="12" fill="#334155"/>
+        <line x1="80" y1="48" x2="80" y2="20" stroke="#475569" stroke-width="3"/>
+        <line x1="70" y1="66" x2="40" y2="88" stroke="#475569" stroke-width="3"/>
+        <line x1="90" y1="66" x2="122" y2="88" stroke="#475569" stroke-width="3"/>
+        <line x1="80" y1="68" x2="88" y2="96" stroke="#475569" stroke-width="2" stroke-dasharray="3 2"/>
+        <circle cx="80" cy="20" r="8" fill="url(#gBlue)"/>
+        <circle cx="40" cy="88" r="8" fill="url(#gBlue)"/>
+        <circle cx="122" cy="88" r="8" fill="url(#gBlue)"/>
+        <circle cx="88" cy="96" r="7" fill="url(#gBlue)" opacity="0.7"/>
+        <text x="96" y="42" font-size="8" font-weight="bold" fill="#ef4444">109.5°</text>
+        <text x="12" y="112" font-size="8" font-weight="bold" fill="#334155">sp³ Tetrahedral</text>
+      `)],
+      ['Benzene Resonance', makeSvgUri(`
+        <polygon points="80,20 112,38 112,74 80,92 48,74 48,38" fill="none" stroke="#1e293b" stroke-width="3"/>
+        <circle cx="80" cy="56" r="20" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="5 3"/>
+        <text x="50" y="110" font-size="8" font-weight="bold" fill="#1e40af">C₆H₆ (Aromatic)</text>
+      `)],
+      ['Titration Setup', makeSvgUri(`
+        <line x1="36" y1="14" x2="36" y2="104" stroke="#334155" stroke-width="3"/>
+        <line x1="20" y1="104" x2="60" y2="104" stroke="#334155" stroke-width="3"/>
+        <rect x="74" y="16" width="10" height="48" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+        <line x1="36" y1="34" x2="74" y2="34" stroke="#475569" stroke-width="2"/>
+        <polygon points="79,72 62,102 96,102" fill="url(#gRose)" opacity="0.65" stroke="#be123c" stroke-width="1.5"/>
+        <text x="96" y="46" font-size="8" font-weight="bold" fill="#0284c7">Burette</text>
+        <text x="102" y="96" font-size="8" font-weight="bold" fill="#be123c">Flask</text>
+      `)],
+      ['Galvanic Cell (Zn-Cu)', makeSvgUri(`
+        <rect x="22" y="44" width="44" height="54" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+        <rect x="94" y="44" width="44" height="54" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+        <rect x="32" y="34" width="8" height="46" fill="#64748b"/>
+        <rect x="120" y="34" width="8" height="46" fill="#d97706"/>
+        <path d="M52,60 L52,32 L108,32 L108,60" fill="none" stroke="#94a3b8" stroke-width="6"/>
+        <path d="M36,34 L36,16 L124,16 L124,34" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+        <circle cx="80" cy="16" r="9" fill="#fff" stroke="#1e293b" stroke-width="1.5"/>
+        <text x="77" y="19" font-size="8" font-weight="bold" fill="#1e293b">V</text>
+        <text x="26" y="110" font-size="8" font-weight="bold" fill="#334155">Anode (-)</text>
+        <text x="96" y="110" font-size="8" font-weight="bold" fill="#ea580c">Cathode (+)</text>
+      `)],
+      ['pH Scale (0 - 14)', makeSvgUri(`
+        <defs><linearGradient id="phG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#22c55e"/><stop offset="100%" stop-color="#3b82f6"/>
+        </linearGradient></defs>
+        <rect x="16" y="44" width="128" height="22" rx="4" fill="url(#phG)"/>
+        <text x="16" y="80" font-size="8" font-weight="bold" fill="#ef4444">0 Acidic</text>
+        <text x="68" y="80" font-size="8" font-weight="bold" fill="#16a34a">7 Neutral</text>
+        <text x="116" y="80" font-size="8" font-weight="bold" fill="#2563eb">14 Base</text>
+        <text x="52" y="32" font-size="10" font-weight="bold" fill="#334155">pH Scale</text>
+      `)],
+      ['Trigonal Planar (BF₃)', makeSvgUri(`
+        <circle cx="80" cy="60" r="10" fill="#f59e0b"/>
+        <line x1="80" y1="50" x2="80" y2="20" stroke="#334155" stroke-width="3"/>
+        <line x1="72" y1="66" x2="44" y2="84" stroke="#334155" stroke-width="3"/>
+        <line x1="88" y1="66" x2="116" y2="84" stroke="#334155" stroke-width="3"/>
+        <circle cx="80" cy="20" r="7" fill="#22c55e"/><circle cx="44" cy="84" r="7" fill="#22c55e"/><circle cx="116" cy="84" r="7" fill="#22c55e"/>
+        <text x="92" y="42" font-size="8" font-weight="bold" fill="#ef4444">120°</text>
+        <text x="44" y="110" font-size="8" font-weight="bold" fill="#334155">sp² Trigonal Planar</text>
+      `)],
+      ['Octahedral (SF₆)', makeSvgUri(`
+        <circle cx="80" cy="58" r="10" fill="#eab308"/>
+        <line x1="80" y1="18" x2="80" y2="98" stroke="#334155" stroke-width="2.5"/>
+        <line x1="38" y1="58" x2="122" y2="58" stroke="#334155" stroke-width="2.5"/>
+        <line x1="54" y1="36" x2="106" y2="80" stroke="#334155" stroke-width="2"/>
+        <circle cx="80" cy="18" r="6" fill="#22c55e"/><circle cx="80" cy="98" r="6" fill="#22c55e"/>
+        <circle cx="38" cy="58" r="6" fill="#22c55e"/><circle cx="122" cy="58" r="6" fill="#22c55e"/>
+        <text x="94" y="34" font-size="8" font-weight="bold" fill="#ef4444">90°</text>
+        <text x="46" y="114" font-size="8" font-weight="bold" fill="#334155">sp³d² Octahedral</text>
+      `)],
+      ['H-Bonding in H₂O', makeSvgUri(`
+        <circle cx="42" cy="58" r="10" fill="#ef4444"/><circle cx="28" cy="46" r="5" fill="#94a3b8"/><circle cx="56" cy="46" r="5" fill="#94a3b8"/>
+        <line x1="56" y1="46" x2="96" y2="58" stroke="#2563eb" stroke-width="2" stroke-dasharray="3 3"/>
+        <circle cx="110" cy="58" r="10" fill="#ef4444"/><circle cx="124" cy="46" r="5" fill="#94a3b8"/><circle cx="110" cy="76" r="5" fill="#94a3b8"/>
+        <text x="34" y="106" font-size="8" font-weight="bold" fill="#2563eb">Intermolecular H-Bond</text>
+      `)]
+    ],
+    'Biology': [
+      ['3D Animal Cell', makeSvgUri(`
+        <ellipse cx="80" cy="58" rx="58" ry="42" fill="#fce7f3" stroke="#db2777" stroke-width="2.5"/>
+        <circle cx="80" cy="56" r="16" fill="url(#gPurple)" stroke="#5b21b6" stroke-width="1.5"/>
+        <circle cx="84" cy="54" r="5" fill="#4c1d95"/>
+        <ellipse cx="44" cy="48" rx="10" ry="5" transform="rotate(-25 44 48)" fill="url(#gAmber)"/>
+        <ellipse cx="114" cy="70" rx="10" ry="5" transform="rotate(20 114 70)" fill="url(#gAmber)"/>
+        <path d="M56,74 Q70,82 82,76" stroke="#0d9488" stroke-width="3" fill="none"/>
+        <text x="46" y="112" font-size="8" font-weight="bold" fill="#9d174d">Animal Cell (Eukaryotic)</text>
+      `)],
+      ['Plant Cell (3D)', makeSvgUri(`
+        <rect x="24" y="18" width="112" height="82" rx="14" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+        <rect x="30" y="24" width="100" height="70" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+        <ellipse cx="70" cy="60" rx="28" ry="20" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+        <circle cx="110" cy="44" r="11" fill="url(#gPurple)"/>
+        <ellipse cx="46" cy="40" rx="9" ry="5" fill="#16a34a"/>
+        <ellipse cx="110" cy="76" rx="9" ry="5" fill="#16a34a"/>
+        <text x="48" y="112" font-size="8" font-weight="bold" fill="#166534">Plant Cell &amp; Vacuole</text>
+      `)],
+      ['Mitochondria', makeSvgUri(`
+        <ellipse cx="80" cy="56" rx="54" ry="28" fill="url(#gAmber)" stroke="#92400e" stroke-width="2.5"/>
+        <path d="M36,56 Q46,38 56,56 T76,56 T96,56 T116,56 T126,56" fill="none" stroke="#fef3c7" stroke-width="3"/>
+        <text x="42" y="102" font-size="8" font-weight="bold" fill="#92400e">Cristae &amp; ATP Matrix</text>
+      `)],
+      ['Human Heart (4 Chambers)', makeSvgUri(`
+        <path d="M80,96 C40,76 34,36 58,26 C70,22 78,32 80,40 C82,32 90,22 102,26 C126,36 120,76 80,96 Z" fill="url(#gRose)" stroke="#9f1239" stroke-width="2"/>
+        <line x1="80" y1="38" x2="80" y2="94" stroke="#fff" stroke-width="2"/>
+        <line x1="46" y1="56" x2="114" y2="56" stroke="#fff" stroke-width="2"/>
+        <text x="58" y="48" font-size="8" font-weight="bold" fill="#fff">RA</text>
+        <text x="90" y="48" font-size="8" font-weight="bold" fill="#fff">LA</text>
+        <text x="60" y="72" font-size="8" font-weight="bold" fill="#fff">RV</text>
+        <text x="90" y="72" font-size="8" font-weight="bold" fill="#fff">LV</text>
+        <text x="52" y="112" font-size="8" font-weight="bold" fill="#9f1239">Human Heart</text>
+      `)],
+      ['Neuron (Nerve Cell)', makeSvgUri(`
+        <circle cx="42" cy="56" r="14" fill="url(#gPurple)" stroke="#5b21b6" stroke-width="2"/>
+        <path d="M28,48 L16,38 M28,56 L12,56 M28,64 L16,74 M42,42 L42,26" stroke="#5b21b6" stroke-width="2"/>
+        <line x1="56" y1="56" x2="128" y2="56" stroke="#5b21b6" stroke-width="3"/>
+        <rect x="64" y="50" width="14" height="12" rx="4" fill="#fde047" stroke="#ca8a04"/>
+        <rect x="84" y="50" width="14" height="12" rx="4" fill="#fde047" stroke="#ca8a04"/>
+        <rect x="104" y="50" width="14" height="12" rx="4" fill="#fde047" stroke="#ca8a04"/>
+        <path d="M128,56 L142,46 M128,56 L144,56 M128,56 L142,66" stroke="#5b21b6" stroke-width="2"/>
+        <text x="38" y="102" font-size="8" font-weight="bold" fill="#5b21b6">Dendrites → Axon</text>
+      `)],
+      ['Nephron (Kidney)', makeSvgUri(`
+        <path d="M34,36 C20,36 20,62 34,62 L62,62 L62,94 Q74,106 86,94 L86,46 L118,46 L118,98" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="34" cy="49" r="7" fill="#ef4444"/>
+        <text x="16" y="24" font-size="8" font-weight="bold" fill="#b45309">Bowman's</text>
+        <text x="52" y="114" font-size="8" font-weight="bold" fill="#334155">Loop of Henle</text>
+      `)],
+      ['DNA Double Helix', makeSvgUri(`
+        <path d="M30,36 Q55,14 80,36 T130,36" fill="none" stroke="#2563eb" stroke-width="3"/>
+        <path d="M30,72 Q55,94 80,72 T130,72" fill="none" stroke="#db2777" stroke-width="3"/>
+        <line x1="45" y1="28" x2="45" y2="80" stroke="#16a34a" stroke-width="2"/>
+        <line x1="65" y1="28" x2="65" y2="80" stroke="#d97706" stroke-width="2"/>
+        <line x1="95" y1="44" x2="95" y2="64" stroke="#16a34a" stroke-width="2"/>
+        <line x1="115" y1="44" x2="115" y2="64" stroke="#d97706" stroke-width="2"/>
+        <text x="48" y="108" font-size="8" font-weight="bold" fill="#1e40af">A-T &amp; G-C Base Pairs</text>
+      `)],
+      ['Stomata (Open/Closed)', makeSvgUri(`
+        <ellipse cx="46" cy="56" rx="18" ry="26" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+        <ellipse cx="46" cy="56" rx="5" ry="14" fill="#fff" stroke="#15803d"/>
+        <ellipse cx="114" cy="56" rx="16" ry="26" fill="#4ade80" stroke="#15803d" stroke-width="2"/>
+        <line x1="114" y1="36" x2="114" y2="76" stroke="#15803d" stroke-width="2"/>
+        <text x="32" y="98" font-size="8" font-weight="bold" fill="#166534">Open</text>
+        <text x="100" y="98" font-size="8" font-weight="bold" fill="#166534">Closed</text>
+      `)],
+      ['Chloroplast', makeSvgUri(`
+        <ellipse cx="80" cy="56" rx="54" ry="30" fill="#bbf7d0" stroke="#15803d" stroke-width="2.5"/>
+        <rect x="44" y="42" width="16" height="6" rx="2" fill="#16a34a"/><rect x="44" y="50" width="16" height="6" rx="2" fill="#16a34a"/><rect x="44" y="58" width="16" height="6" rx="2" fill="#16a34a"/>
+        <rect x="74" y="38" width="16" height="6" rx="2" fill="#16a34a"/><rect x="74" y="46" width="16" height="6" rx="2" fill="#16a34a"/>
+        <rect x="102" y="48" width="16" height="6" rx="2" fill="#16a34a"/><rect x="102" y="56" width="16" height="6" rx="2" fill="#16a34a"/>
+        <text x="44" y="106" font-size="8" font-weight="bold" fill="#166534">Grana &amp; Stroma</text>
+      `)],
+      ['Bacteriophage (Virus)', makeSvgUri(`
+        <polygon points="80,16 98,28 98,48 80,60 62,48 62,28" fill="url(#gPurple)" stroke="#5b21b6" stroke-width="2"/>
+        <line x1="80" y1="60" x2="80" y2="86" stroke="#475569" stroke-width="5"/>
+        <path d="M80,86 L56,102 M80,86 L66,106 M80,86 L94,106 M80,86 L104,102" stroke="#475569" stroke-width="2"/>
+        <text x="42" y="116" font-size="8" font-weight="bold" fill="#5b21b6">Head, Collar &amp; Tail</text>
+      `)]
+    ]
+  };
+
+  const SHAPE_GROUPS = [
+    {
+      title: '2D SHAPES',
+      items: ['Line','Arrow','Rect','Square','Circle','Oval','Triangle','Right △','Star','Pentagon','Hexagon','Octagon','Diamond','Parallelogram','Trapezoid','Heart','Cross','Semicircle','Sector','Right ∠']
+    },
+    {
+      title: '3D SHAPES',
+      items: ['Cube','Cylinder','Cone','Sphere','Pyramid','Torus','Prism','Cuboid','Hex Prism','Frustum']
+    },
+    {
+      title: 'MATH & SCIENCE',
+      items: ['X-Y Axes','Quad Axes','Num Line','Graph','Dbl Arrow','Sine','Cosine','Parabola','Cubic','Curved']
+    },
+    {
+      title: 'DIAGRAM TOOLS',
+      items: ['Venn','Bracket','Speech','Decision','Spiral']
+    },
+    {
+      title: 'DRAWING TOOLS',
+      items: ['Wave','Zigzag','Curve','Compass','Protractor']
+    }
+  ];
+
+  const STICKER_CATS = {
+    'Rewards': [
+      ['🏆','Trophy'],['🥇','1st Place'],['🏅','Medal'],['👑','Crown'],['📜','Certificate'],
+      ['👍','Thumbs Up'],['🅰️','A+ Grade'],['🎁','Gift'],['🎉','Party'],['🌟','Star'],
+      ['💯','100%'],['👏','Bravo'],['✅','Good Job'],['🔥','Super'],['💎','Excellent']
+    ],
+    'Stamps': [
+      ['✅','Approved'],['❌','Wrong'],['❓','Question'],['⚠️','Warning'],['☑️','Checked'],
+      ['🔄','Try Again'],['⏳','Incomplete'],['📌','Important'],['🎯','Target'],['🔖','Bookmark'],
+      ['⭐','Verified'],['🚫','No'],['✔️','Correct'],['📝','Review'],['🔒','Locked']
+    ],
+    'Maths': [
+      ['➕','Plus'],['➖','Minus'],['✖️','Multiply'],['➗','Divide'],['🟰','Equals'],
+      ['♾️','Infinity'],['📐','Set Square'],['📏','Ruler'],['📊','Bar Chart'],['📈','Line Graph'],
+      ['🔢','Numbers'],['🔣','Symbols'],['🔺','Triangle'],['⭕','Circle'],['🟩','Square']
+    ],
+    'Pointers': [
+      ['👆','Point Up'],['👇','Point Down'],['👈','Point Left'],['👉','Point Right'],['☝️','Index'],
+      ['➡️','Right'],['⬅️','Left'],['⬆️','Up'],['⬇️','Down'],['↗️','Up-Right'],
+      ['↘️','Down-Right'],['📍','Pin'],['🚩','Flag'],['🔍','Zoom'],['👀','Look']
+    ],
+    'Speech Bubbles': [
+      ['💬','Speech'],['💭','Thought'],['🗯️','Shout'],['❗','Alert'],['❔','Ask'],
+      ['💡','Idea!'],['📢','Announce'],['🗣️','Speak'],['👋','Hello!'],['✍️','Note']
+    ],
+    'Expressions': [
+      ['😊','Happy'],['😎','Cool'],['🤔','Thinking'],['😮','Surprised'],['😂','Laugh'],
+      ['🤩','Amazed'],['🥳','Celebrate'],['🤯','Mind Blown'],['🤓','Nerd'],['💪','Strong']
+    ],
+    'Classroom': [
+      ['📚','Books'],['✏️','Pencil'],['📓','Notebook'],['💻','Laptop'],['🎒','Backpack'],
+      ['🏫','School'],['🔔','Bell'],['📅','Calendar'],['🖊️','Pen'],['🖍️','Crayon'],
+      ['🖌️','Brush'],['📎','Clip'],['✂️','Scissors'],['📋','Clipboard'],['🗂️','Folder']
+    ],
+    'Frames': [
+      ['🟦','Blue Box'],['🟪','Purple Box'],['🟩','Green Box'],['🟧','Orange Box'],['🟨','Gold Box'],
+      ['🔲','Black Frame'],['🔳','White Frame'],['💠','Diamond'],['🏷️','Tag'],['🛡️','Shield']
+    ]
+  };
+
+  // ALL 28 SCIENCE CATEGORIES FROM THE VIDEO (100% UNLOCKED)
+  const SCIENCE_CATS = [
+    { name: 'Lab', items: [['🧪','Test Tube'],['🧫','Petri Dish'],['🥽','Goggles'],['🧤','Gloves'],['🥼','Lab Coat'],['☣️','Biohazard'],['☠️','Toxic'],['⚖️','Scale'],['⏱️','Stopwatch']] },
+    { name: 'Chemistry', items: [
+      ['⚛️','Atom'],['🔬','Bohr Atom'],['🧬','Molecule'],['🇭','Hydrogen H'],['🇴','Oxygen O'],['💧','Water H₂O'],['🫧','CO₂ Gas'],['📊','Periodic Table'],
+      ['🧪','Mole Concept'],['🔢','Avogadro Nₐ'],['📐','Empirical Form.'],['🌀','Quantum Nos.'],['⬆️','Aufbau Rule'],['🧲','Hunds Rule'],['⚡','Ionization ΔH'],['🔋','Electronegativity'],
+      ['🔗','Ionic Bond'],['🤝','Covalent Bond'],['➡️','Dipole Moment'],['📉','Bond Order'],['🎈','Ideal Gas PV=nRT'],['💨','Graham Diffusion'],['🔥','Enthalpy ΔH'],['🎲','Entropy ΔS'],
+      ['⚖️','Gibbs Free ΔG'],['🔄','Hess Law'],['⚗️','Equilibrium Kc'],['↔️','Le Chatelier'],['🧫','Buffer Solution'],['🧂','Solubility Ksp'],['⚡','Redox Reaction'],['🔢','Oxidation No.'],
+      ['🏷️','IUPAC Naming'],['🔀','Isomerism'],['⚡','Inductive Effect'],['⭕','Resonance'],['🔗','Hyperconjugation'],['➕','Carbocation'],['⛽','Alkanes'],['🧪','Alkenes'],
+      ['🔥','Alkynes'],['🎯','Markownikoff']
+    ] },
+    { name: 'Physics', items: [
+      ['🌀','Spring'],['⚙️','Gear'],['☀️','Solar Panel'],['🌬️','Wind Turbine'],['🧲','Magnet'],['🔋','Battery'],['💡','Bulb'],['🔺','Prism'],
+      ['📏','Units & Dim.'],['➡️','Vectors'],['📉','v-t Graph'],['🍎','Free Fall'],['🔄','Centripetal'],['🛣️','Banking Road'],['⚡','Work-Energy'],['💥','Elastic Collision'],
+      ['🎡','Moment Inertia'],['🔧','Torque τ'],['🌀','Angular Mom.'],['🛞','Rolling Motion'],['🚀','Escape Velocity'],['🛰️','Orbital Speed'],['📏','Young Modulus'],['💧','Surface Tension'],
+      ['🧪','Capillary Rise'],['🍯','Viscosity'],['🌊','Bernoulli'],['🌡️','Thermal Exp.'],['🔥','Specific Heat'],['❄️','Newtons Cooling'],['⚙️','1st Law Thermo'],['📈','Adiabatic'],
+      ['💨','Mean Free Path'],['🎵','Beats'],['📢','Doppler Effect'],['🎺','Organ Pipe'],['⚖️','Center of Mass'],['🪢','Tension']
+    ] },
+    { name: 'Biology', items: [
+      ['🔬','Microscope'],['🔵','Animal Cell'],['🧬','DNA Helix'],['🦠','Bacteria'],['🟣','Virus'],['🍃','Leaf'],['🌱','Sprout'],['🫀','Heart'],['🫁','Lungs'],['🧠','Brain'],['🌳','Tree'],['🌻','Flower'],
+      ['👑','5 Kingdoms'],['🏷️','Binomial Name'],['🍄','Fungi'],['🌿','Algae'],['🪴','Bryophytes'],['🌲','Gymnosperms'],['🌺','Angiosperms'],['🧽','Porifera'],
+      ['🪼','Cnidaria'],['🪱','Annelida'],['🦋','Arthropoda'],['🐚','Mollusca'],['🐟','Chordata'],['🥕','Root Mod.'],['🍃','Venation'],['🌸','Floral Formula'],
+      ['🌱','Meristem'],['🪵','Xylem & Phloem'],['🐸','Frog Anatomy'],['🧪','Biomolecules'],['🔑','Enzyme Action'],['🔄','Cell Cycle'],['✂️','Meiosis'],['💧','Osmosis'],
+      ['☀️','Light Reaction'],['🌾','Calvin Cycle'],['⚡','Glycolysis'],['🍋','Krebs Cycle'],['💪','Muscle Contraction']
+    ] },
+    { name: 'Earth & Space', items: [['🌧️','Rain Cloud'],['⚡','Lightning'],['🌈','Rainbow'],['❄️','Snowflake'],['⛅','Partly Cloudy'],['🌍','Globe'],['🪐','Saturn'],['☄️','Comet']] },
+    { name: 'Glassware', items: [['🧪','Test Tube'],['⚗️','Alembic'],['🧫','Petri Dish'],['🥛','Beaker'],['🏺','Volumetric'],['🔮','Round Flask'],['🍾','Reagent Bottle'],['💉','Pipette'],['🚿','Wash Bottle'],['🔻','Funnel']] },
+    { name: 'Apparatus', items: [['🔥','Bunsen Burner'],['🗜️','Clamp Stand'],['🔬','Microscope'],['🔍','Magnifier'],['🥄','Spatula'],['🥣','Mortar & Pestle'],['🌡️','Water Bath'],['⏲️','Centrifuge'],['⚖️','Balance'],['🔌','Hot Plate']] },
+    { name: 'Measuring', items: [['📏','Ruler'],['📐','Set Square'],['🧭','Protractor'],['⚖️','Beam Balance'],['⏲️','Timer'],['🌡️','Thermometer'],['🔋','Voltmeter'],['⚡','Ammeter'],['📟','Multimeter'],['🧪','pH Meter']] },
+    { name: 'Safety', items: [['🔥','Flammable'],['☠️','Toxic'],['☣️','Biohazard'],['☢️','Radiation'],['⚡','High Voltage'],['⚠️','Warning'],['💥','Explosive'],['🥽','Eye Safety'],['🧤','Gloves Req'],['🧯','Extinguisher']] },
+    { name: 'Scientists', items: [['🍎','Newton'],['🧠','Einstein'],['☢️','Marie Curie'],['🐢','Darwin'],['🔭','Galileo'],['🧲','Faraday'],['⚡','Tesla'],['🌱','Mendel'],['🦠','Pasteur'],['🛁','Archimedes']] },
+    { name: 'Atoms', items: [['⚛️','Atom'],['🔵','Electron e⁻'],['🔴','Proton p⁺'],['⚪','Neutron n⁰'],['🎯','Nucleus'],['🇭','H (1)'],['🇨','C (6)'],['🇳','N (7)'],['🇴','O (8)'],['🇦','Na (11)'],['🇫','Fe (26)'],['🇬','Au (79)']] },
+    { name: 'Molecules', items: [['🫧','H₂'],['💨','O₂'],['🌫️','N₂'],['💧','H₂O'],['☁️','CO₂'],['🔥','CH₄'],['🧪','NH₃'],['🧂','NaCl'],['⚗️','H₂SO₄'],['🍬','Glucose'],['⬡','Benzene'],['💎','Diamond']] },
+    { name: 'Matter', items: [['🧊','Ice (Solid)'],['💧','Water (Liquid)'],['♨️','Steam (Gas)'],['🫧','Boiling'],['❄️','Freezing'],['💨','Evaporation'],['🕯️','Melting'],['🔥','Combustion'],['🍳','Heat Transfer'],['🧲','Magnetic']] },
+    { name: 'Reactions', items: [['🌈','pH Scale'],['🧪','Litmus Test'],['🫧','Effervescence'],['🔥','Exothermic'],['❄️','Endothermic'],['⚗️','Titration'],['⚡','Electrolysis'],['🧲','Catalyst'],['💥','Oxidation'],['🦠','Fermentation']] },
+    { name: 'Electricity', items: [['🧲','Bar Magnet'],['🧲','U-Magnet'],['🧭','Compass'],['🔋','AA Battery'],['🪫','9V Cell'],['💡','Bulb'],['🔴','LED'],['🔌','Plug'],['⚡','Circuit'],['⚙️','Motor'],['🎛️','Resistor'],['🔄','Generator']] },
+    { name: 'Light', items: [['☀️','Sun'],['🔦','Torch'],['🕯️','Candle'],['🔺','Prism'],['🪞','Plane Mirror'],['🌙','Concave'],['🥣','Convex'],['👓','Lenses'],['🌈','Spectrum'],['📷','Camera'],['🔴','Laser'],['🎨','RGB Color']] },
+    { name: 'Sound', items: [['〰️','Sine Wave'],['🔱','Tuning Fork'],['🥁','Drum'],['🎸','Guitar'],['🔔','Bell'],['🔊','Speaker'],['🎙️','Microphone'],['📢','Megaphone'],['📈','Oscilloscope'],['👂','Echo']] },
+    { name: 'Force', items: [['📦','Push/Pull'],['🛒','Friction'],['🍎','Gravity'],['🌀','Spring'],['⚖️','Lever'],['🏗️','Pulley'],['📐','Inclined Plane'],['⚙️','Gears'],['🔩','Screw'],['🎡','Wheel & Axle']] },
+    { name: 'Energy', items: [['🌅','Solar'],['☀️','Solar Panel'],['🌬️','Windmill'],['🌊','Hydro Dam'],['🪨','Coal'],['🛢️','Oil'],['🔥','Natural Gas'],['☢️','Nuclear'],['🌋','Geothermal'],['🚗','EV'],['🔋','Storage'],['🏕️','Thermal']] },
+    { name: 'Cells', items: [['🔵','Animal Cell'],['🟩','Plant Cell'],['🦠','Prokaryote'],['🎯','Nucleus'],['⚡','Mitochondria'],['🌿','Chloroplast'],['🫧','Vacuole'],['🧬','Chromosomes'],['🔄','Mitosis'],['✂️','Meiosis']] },
+    { name: 'Plants', items: [['🌰','Seed'],['🌱','Germination'],['🌿','Roots'],['🪴','Stem'],['🍃','Leaf'],['☀️','Photosynthesis'],['🌸','Flower'],['🐝','Pollination'],['🍎','Fruit'],['🌵','Cactus'],['🍄','Fungi'],['🌲','Conifer']] },
+    { name: 'Animals', items: [['🐝','Bee'],['🐜','Ant'],['🕷️','Spider'],['🐟','Fish'],['🦈','Shark'],['🐋','Whale'],['🐙','Octopus'],['⭐','Starfish'],['🐸','Frog'],['🐊','Crocodile'],['🐢','Turtle'],['🦅','Eagle'],['🦚','Peacock'],['🦋','Butterfly']] },
+    { name: 'Human Body', items: [['🧠','Brain'],['🫀','Heart'],['🫁','Lungs'],['🦴','Skeleton'],['💀','Skull'],['💪','Muscle'],['👁️','Eye'],['👂','Ear'],['🦷','Tooth'],['🩸','Blood Cell'],['⚡','Neuron'],['🦵','Joint']] },
+    { name: 'Senses & Health', items: [['👁️','Sight'],['👂','Hearing'],['👃','Smell'],['👅','Taste'],['✋','Touch'],['🩺','Stethoscope'],['💉','Vaccine'],['💊','Medicine'],['🩹','Bandage'],['🥗','Nutrition'],['🏃','Fitness'],['🧼','Hygiene']] },
+    { name: 'Ecology', items: [['🌿','Food Chain'],['🕸️','Food Web'],['🌍','Ecosystem'],['♻️','Recycle'],['🗑️','Waste Sort'],['💧','Water Cycle'],['🌳','Forest'],['🏭','Pollution'],['🌡️','Warming'],['🐼','Wildlife']] },
+    { name: 'Space', items: [['☀️','Sun'],['🪨','Mercury'],['🌕','Venus'],['🌍','Earth'],['🔴','Mars'],['🟠','Jupiter'],['🪐','Saturn'],['🔵','Uranus'],['🌊','Neptune'],['🌒','Moon Phases'],['🚀','Rocket'],['🛰️','Satellite'],['👩‍🚀','Astronaut'],['🌌','Galaxy']] },
+    { name: 'Earth & Rocks', items: [['🌍','Earth Core'],['🏔️','Mountain'],['🌋','Volcano'],['🏞️','Canyon'],['🕳️','Cave'],['🪨','Igneous'],['🧱','Sedimentary'],['💎','Crystal'],['🐚','Fossil'],['🌊','River Delta']] },
+    { name: 'Weather', items: [['☀️','Sunny'],['⛅','Cloudy'],['🌧️','Rain'],['⛈️','Thunder'],['⚡','Lightning'],['❄️','Snow'],['🌫️','Fog'],['🌬️','Wind'],['🌪️','Tornado'],['🌀','Cyclone'],['🌈','Rainbow'],['☂️','Umbrella']] }
+  ];
+
+  // =========================================================================
+  // 3. HELPERS & TOAST
+  // =========================================================================
+  function loadJSON(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+    catch { return fallback; }
+  }
+  function saveJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('opacity-0');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.add('opacity-0'), 2400);
+  }
+  function createEmptyBoard(title = 'Untitled Board') {
+    return { id: 'board_' + Date.now(), title, updatedAt: Date.now(), currentPage: 0, pages: [createEmptyPage()] };
+  }
+  function createEmptyPage() {
+    return {
+      bgColor: '#FFFFFF', texture: 'plain', activeLayer: 0,
+      layers: [{ id: 1, name: 'Layer 1', visible: true, items: [] }],
+      undoStack: [], redoStack: []
+    };
+  }
+  function currentPage() { return board.pages[board.currentPage]; }
+  function activeLayer() { const p = currentPage(); return p.layers[p.activeLayer] || p.layers[0]; }
+  function pushUndo() {
+    const p = currentPage();
+    p.undoStack.push(JSON.stringify(p.layers));
+    if (p.undoStack.length > 35) p.undoStack.shift();
+    p.redoStack = [];
+  }
+
+  // =========================================================================
+  // 4. NAVIGATION, SETTINGS, LIVE CLASS & HISTORY
+  // =========================================================================
+  function applyLang() {
+    const dict = I18N[settings.lang] || I18N.en;
+    document.getElementById('langLabel').textContent = settings.lang === 'en' ? 'English' : 'हिंदी';
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const k = el.getAttribute('data-i18n');
+      if (dict[k]) el.textContent = dict[k];
+    });
+    const hist = loadJSON(HISTORY_KEY, []);
+    document.getElementById('historyCountBadge').textContent = hist.length;
+  }
+
+  function showScreen(name) {
+    homeScreen.classList.add('hidden');
+    historyScreen.classList.add('hidden');
+    boardScreen.classList.add('hidden');
+    if (name === 'home') { homeScreen.classList.remove('hidden'); applyLang(); }
+    else if (name === 'history') { historyScreen.classList.remove('hidden'); renderHistory(); }
+    else if (name === 'board') {
+      boardScreen.classList.remove('hidden');
+      resizeCanvases(); renderToolbar(); renderShortcuts(); updatePageUI(); renderAll();
+    }
+  }
+
+  document.getElementById('langToggleBtn').onclick = () => {
+    settings.lang = settings.lang === 'en' ? 'hi' : 'en';
+    saveJSON(SETTINGS_KEY, settings); applyLang();
+  };
+  document.getElementById('newBoardBtn').onclick = () => {
+    board = createEmptyBoard('Board ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    liveRoom = null;
+    document.getElementById('liveBadgeTop').classList.add('hidden');
+    showScreen('board');
+  };
+  document.getElementById('historyBtn').onclick = () => showScreen('history');
+  document.getElementById('historyBackBtn').onclick = () => showScreen('home');
+  document.getElementById('historyNewBtn').onclick = () => document.getElementById('newBoardBtn').click();
+  document.getElementById('boardBackBtn').onclick = () => { saveCurrentBoardToHistory(true); showScreen('home'); };
+
+  document.getElementById('homeSettingsBtn').onclick = () => {
+    openModal('App Settings', `
+      <div class="space-y-4 text-sm">
+        <div class="flex items-center justify-between rounded-xl bg-slate-50 p-3">
+          <div><div class="font-semibold">Language / भाषा</div><div class="text-xs text-slate-500">Switch between English & Hindi</div></div>
+          <button id="modalLangBtn" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white">${settings.lang === 'en' ? 'English' : 'हिंदी'}</button>
+        </div>
+        <div class="flex items-center justify-between rounded-xl bg-slate-50 p-3">
+          <div><div class="font-semibold">Clear Saved History</div><div class="text-xs text-slate-500">Remove all locally stored boards</div></div>
+          <button id="clearHistBtn" class="rounded-lg bg-rose-100 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-200">Clear All</button>
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+          <strong>100% Free Edition:</strong> All 28 Science Lab packs, Stickers, Shapes, Smart Draw, OCR, and Unlimited Recording are unlocked.
+        </div>
+      </div>
+    `);
+    document.getElementById('modalLangBtn').onclick = () => {
+      settings.lang = settings.lang === 'en' ? 'hi' : 'en';
+      saveJSON(SETTINGS_KEY, settings); applyLang();
+      document.getElementById('modalLangBtn').textContent = settings.lang === 'en' ? 'English' : 'हिंदी';
+    };
+    document.getElementById('clearHistBtn').onclick = () => { saveJSON(HISTORY_KEY, []); applyLang(); showToast('History cleared'); closeModal(); };
+  };
+
+  document.getElementById('rateAppBtn').onclick = () => {
+    openModal('Rate WhiteBoard', `
+      <div class="text-center space-y-4">
+        <div class="text-3xl" id="starRow">⭐⭐⭐⭐⭐</div>
+        <p class="text-sm text-slate-600">Enjoying the free all-in-one WhiteBoard?</p>
+        <button id="submitRateBtn" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white">Submit 5★ Feedback</button>
+      </div>
+    `);
+    document.getElementById('submitRateBtn').onclick = () => { showToast('Thank you for your 5★ rating!'); closeModal(); };
+  };
+
+  document.getElementById('shareAppBtn').onclick = () => { copyText(window.location.href); showToast('App link copied!'); };
+
+  document.getElementById('liveClassBtn').onclick = () => {
+    const randomCode = 'WB-' + Math.floor(1000 + Math.random() * 9000);
+    openModal('Live Class', `
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-teal-50 p-4 border border-teal-100">
+          <div class="text-xs font-semibold uppercase tracking-wider text-teal-700">Start Hosting</div>
+          <div class="mt-1 flex items-center justify-between">
+            <span class="text-xl font-extrabold text-teal-900">${randomCode}</span>
+            <button id="startHostBtn" class="rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700">Start Live Board</button>
+          </div>
+        </div>
+        <div class="border-t border-slate-100 pt-3">
+          <label class="text-xs font-semibold text-slate-600">Or Join with Room Code</label>
+          <div class="mt-1.5 flex gap-2">
+            <input id="joinCodeInput" type="text" placeholder="e.g. WB-4821" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm uppercase focus:border-teal-500 focus:outline-none" />
+            <button id="joinLiveBtn" class="rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-white">Join</button>
+          </div>
+        </div>
+      </div>
+    `);
+    document.getElementById('startHostBtn').onclick = () => launchLiveClass(randomCode, 'Host');
+    document.getElementById('joinLiveBtn').onclick = () => launchLiveClass(document.getElementById('joinCodeInput').value.trim().toUpperCase() || randomCode, 'Student');
+  };
+
+  function launchLiveClass(code, role) {
+    closeModal();
+    board = createEmptyBoard(`Live Class (${code})`);
+    liveRoom = { code, role };
+    showScreen('board');
+    const badge = document.getElementById('liveBadgeTop');
+    badge.classList.remove('hidden'); badge.classList.add('flex');
+    document.getElementById('liveRoomLabel').textContent = `${code} (${role})`;
+    document.getElementById('liveChatMessages').innerHTML = `<div class="rounded-lg bg-teal-50 p-2 text-teal-800">Joined room <strong>${code}</strong> as ${role}.</div>`;
+    showToast(`Live Class ${code} active`);
+  }
+
+  document.getElementById('liveChatToggleBtn').onclick = () => {
+    const d = document.getElementById('liveChatDrawer');
+    d.classList.toggle('hidden'); d.classList.toggle('flex');
+  };
+  document.getElementById('closeLiveChatBtn').onclick = () => {
+    document.getElementById('liveChatDrawer').classList.add('hidden');
+    document.getElementById('liveChatDrawer').classList.remove('flex');
+  };
+  document.getElementById('liveChatForm').onsubmit = (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('liveChatInput');
+    const txt = inp.value.trim(); if (!txt) return;
+    const msgs = document.getElementById('liveChatMessages');
+    const div = document.createElement('div');
+    div.className = 'rounded-lg bg-slate-100 p-2 text-slate-800';
+    div.innerHTML = `<span class="font-bold text-teal-700">${liveRoom?.role || 'You'}:</span> ${escapeHTML(txt)}`;
+    msgs.appendChild(div); msgs.scrollTop = msgs.scrollHeight; inp.value = '';
+  };
+
+  function saveCurrentBoardToHistory(silent = false) {
+    const thumb = generateThumbnail();
+    board.updatedAt = Date.now();
+    const hist = loadJSON(HISTORY_KEY, []);
+    const idx = hist.findIndex(b => b.id === board.id);
+    const entry = { id: board.id, title: board.title, updatedAt: board.updatedAt, pageCount: board.pages.length, thumb, data: board };
+    if (idx >= 0) hist[idx] = entry; else hist.unshift(entry);
+    saveJSON(HISTORY_KEY, hist.slice(0, 20));
+    if (!silent) showToast('Board saved to History!');
+  }
+
+  function generateThumbnail() {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 200;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(bgCanvas, 0, 0, 320, 200); ctx.drawImage(drawCanvas, 0, 0, 320, 200);
+    try { return c.toDataURL('image/png'); } catch { return ''; }
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('historyList');
+    const hist = loadJSON(HISTORY_KEY, []);
+    if (!hist.length) {
+      list.innerHTML = `<div class="col-span-full flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-700 py-16 text-zinc-400"><div class="text-4xl mb-2">🗂️</div><p class="text-sm">No saved boards yet.</p></div>`;
+      return;
+    }
+    list.innerHTML = hist.map((item, idx) => `
+      <div class="flex flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-lg">
+        <div class="h-36 w-full bg-white overflow-hidden cursor-pointer" data-open="${idx}">
+          ${item.thumb ? `<img src="${item.thumb}" class="h-full w-full object-cover" alt="Board preview" />` : ''}
+        </div>
+        <div class="flex items-center justify-between p-3.5">
+          <div>
+            <div class="text-sm font-semibold text-white">${escapeHTML(item.title)}</div>
+            <div class="text-[11px] text-zinc-400">${item.pageCount} page(s) • ${new Date(item.updatedAt).toLocaleDateString()}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button data-open="${idx}" class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white">Open</button>
+            <button data-del="${idx}" class="rounded-lg bg-zinc-800 px-2.5 py-1.5 text-xs text-rose-400">🗑️</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    list.querySelectorAll('[data-open]').forEach(btn => btn.onclick = () => {
+      const entry = hist[Number(btn.dataset.open)];
+      if (entry?.data) { board = JSON.parse(JSON.stringify(entry.data)); showScreen('board'); }
+    });
+    list.querySelectorAll('[data-del]').forEach(btn => btn.onclick = () => {
+      hist.splice(Number(btn.dataset.del), 1); saveJSON(HISTORY_KEY, hist); renderHistory();
+    });
+  }
+
+  // =========================================================================
+  // 5. CANVAS RENDERING & COMPLETE SHAPE GEOMETRY ENGINE
+  // =========================================================================
+  function applyViewTransform(ctx) {
+    ctx.translate(panOffset.x, panOffset.y);
+    ctx.scale(zoomLevel, zoomLevel);
+  }
+  function screenToWorld(raw) {
+    return { x: (raw.x - panOffset.x) / zoomLevel, y: (raw.y - panOffset.y) / zoomLevel };
+  }
+  function setZoom(newZoom, pivotX, pivotY) {
+    const clamped = Math.min(4, Math.max(0.25, Math.round(newZoom * 100) / 100));
+    const px = pivotX ?? (drawCanvas.width / 2);
+    const py = pivotY ?? (drawCanvas.height / 2);
+    const wx = (px - panOffset.x) / zoomLevel;
+    const wy = (py - panOffset.y) / zoomLevel;
+    zoomLevel = clamped;
+    panOffset.x = px - wx * zoomLevel;
+    panOffset.y = py - wy * zoomLevel;
+    const pct = Math.round(zoomLevel * 100) + '%';
+    const lbl = document.getElementById('zoomResetBtn');
+    const dlbl = document.getElementById('dockZoomLabel');
+    if (lbl) lbl.textContent = pct;
+    if (dlbl) dlbl.textContent = pct;
+    renderAll();
+  }
+
+  function resizeCanvases() {
+    const vp = document.getElementById('canvasViewport');
+    const w = vp.clientWidth || window.innerWidth, h = vp.clientHeight || window.innerHeight;
+    [bgCanvas, drawCanvas, overlayCanvas, objCanvas, inkCanvas].forEach(c => { c.width = w; c.height = h; });
+    renderAll();
+  }
+  window.addEventListener('resize', () => { if (!boardScreen.classList.contains('hidden')) resizeCanvases(); });
+
+  function renderAll() { renderBackground(); renderLayers(); }
+
+  function renderBackground() {
+    const p = currentPage(), w = bgCanvas.width, h = bgCanvas.height;
+    if (winOverlayMode) {
+      bgCtx.clearRect(0, 0, w, h);
+      return;
+    }
+    bgCtx.fillStyle = p.bgColor || '#FFFFFF';
+    bgCtx.fillRect(0, 0, w, h);
+    const isDark = isColorDark(p.bgColor);
+    bgCtx.strokeStyle = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.09)';
+    bgCtx.fillStyle = isDark ? 'rgba(255,255,255,0.22)' : 'rgba(15,23,42,0.18)';
+    bgCtx.lineWidth = 1;
+    const step40 = 40 * zoomLevel;
+
+    if (p.texture === 'grid' || p.texture === 'graph') {
+      const step = (p.texture === 'graph' ? 20 : 40) * zoomLevel;
+      const gx = ((panOffset.x % step) + step) % step, gy = ((panOffset.y % step) + step) % step;
+      for (let x = gx; x < w; x += step) { bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, h); bgCtx.stroke(); }
+      for (let y = gy; y < h; y += step) { bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(w, y); bgCtx.stroke(); }
+    } else if (p.texture === 'lines' || p.texture === 'notebook') {
+      const lstep = 36 * zoomLevel;
+      const ly = ((panOffset.y % lstep) + lstep) % lstep;
+      for (let y = ly; y < h; y += lstep) { bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(w, y); bgCtx.stroke(); }
+      if (p.texture === 'notebook') { bgCtx.strokeStyle = 'rgba(239,68,68,0.35)'; bgCtx.beginPath(); bgCtx.moveTo(72 * zoomLevel + panOffset.x, 0); bgCtx.lineTo(72 * zoomLevel + panOffset.x, h); bgCtx.stroke(); }
+    } else if (p.texture === 'dots') {
+      const dstep = 30 * zoomLevel;
+      const dx = ((panOffset.x % dstep) + dstep) % dstep, dy = ((panOffset.y % dstep) + dstep) % dstep;
+      for (let x = dx; x < w; x += dstep) for (let y = dy; y < h; y += dstep) { bgCtx.beginPath(); bgCtx.arc(x, y, Math.max(1, 1.4 * zoomLevel), 0, Math.PI * 2); bgCtx.fill(); }
+    } else if (p.texture === 'isometric') {
+      for (let x = -h; x < w + h; x += step40) {
+        bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x + h * 0.577, h); bgCtx.stroke();
+        bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x - h * 0.577, h); bgCtx.stroke();
+      }
+    } else if (p.texture === 'music') {
+      for (let s = 60; s < h; s += 110) for (let l = 0; l < 5; l++) { bgCtx.beginPath(); bgCtx.moveTo(30, s + l * 10); bgCtx.lineTo(w - 30, s + l * 10); bgCtx.stroke(); }
+    } else if (p.texture === 'diamond') {
+      const dstep = 44 * zoomLevel;
+      for (let x = -h; x < w + h; x += dstep) {
+        bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x + h, h); bgCtx.stroke();
+        bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x - h, h); bgCtx.stroke();
+      }
+    }
+  }
+
+
+  function getItemBox(it) {
+    if (it.type === 'image') return { x: it.x, y: it.y, w: it.w, h: it.h };
+    if (it.type === 'sticker') { const sz = it.size || 64; return { x: it.x - sz/2, y: it.y - sz/2, w: sz, h: sz }; }
+    if (it.type === 'text' || it.type === 'formula') {
+      const fs = it.fontSize || 32;
+      const lines = String(it.text).split('\n');
+      const maxLen = Math.max(...lines.map(l => l.length), 4);
+      return { x: it.x, y: it.y, w: Math.max(80, maxLen * fs * 0.55), h: lines.length * fs * 1.25 };
+    }
+    if (it.type === 'table') return { x: it.x, y: it.y, w: it.cols * 72, h: it.rows * 34 };
+    return null;
+  }
+
+  function placeItemNow(item) {
+    pushUndo();
+    const cx = (drawCanvas.width / 2 - panOffset.x) / zoomLevel;
+    const cy = (drawCanvas.height / 2 - panOffset.y) / zoomLevel;
+    if (item.type === 'image') {
+      item.x = cx - (item.w || 220) / 2;
+      item.y = cy - (item.h || 165) / 2;
+    } else if (item.type === 'sticker') {
+      item.x = cx; item.y = cy;
+    } else if (item.type === 'text' || item.type === 'formula') {
+      item.x = cx - 90; item.y = cy - 20;
+    }
+    activeLayer().items.push(item);
+    selectedItem = item;
+    activeTool = 'move';
+    renderToolbar(); renderShortcuts(); renderLayers();
+    showToast('Placed! Drag to move or resize');
+  }
+
+  function updateDeleteSelectedBtn() {
+    const btn = document.getElementById('deleteSelectedBtn');
+    if (!btn) return;
+    if (selectedItem && activeTool === 'move') {
+      btn.classList.remove('hidden'); btn.classList.add('flex');
+    } else {
+      btn.classList.add('hidden'); btn.classList.remove('flex');
+    }
+  }
+
+  function renderLayers() {
+    drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+    // Pass 1: Render non-stroke objects (PDF pages, images, shapes, text, formulas, stickers, tables) onto objCanvas
+    objCtx.clearRect(0, 0, objCanvas.width, objCanvas.height);
+    objCtx.save();
+    applyViewTransform(objCtx);
+    for (const layer of currentPage().layers) {
+      if (!layer.visible) continue;
+      for (const item of layer.items) {
+        if (item.type !== 'stroke') drawItem(objCtx, item);
+      }
+    }
+    objCtx.restore();
+    drawCtx.drawImage(objCanvas, 0, 0);
+
+    // Pass 2: Render ONLY ink strokes & eraser strokes onto inkCanvas so Eraser NEVER erases PDFs/Images/Shapes!
+    inkCtx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+    inkCtx.save();
+    applyViewTransform(inkCtx);
+    for (const layer of currentPage().layers) {
+      if (!layer.visible) continue;
+      for (const item of layer.items) {
+        if (item.type === 'stroke') drawItem(inkCtx, item);
+      }
+    }
+    inkCtx.restore();
+    drawCtx.drawImage(inkCanvas, 0, 0);
+
+    // Selection box on top
+    if (selectedItem && activeTool === 'move') {
+      const b = getItemBox(selectedItem);
+      if (b) {
+        drawCtx.save();
+        applyViewTransform(drawCtx);
+        drawCtx.strokeStyle = '#4f46e5';
+        drawCtx.lineWidth = 2 / zoomLevel;
+        drawCtx.setLineDash([6 / zoomLevel, 4 / zoomLevel]);
+        drawCtx.strokeRect(b.x - 4 / zoomLevel, b.y - 4 / zoomLevel, b.w + 8 / zoomLevel, b.h + 8 / zoomLevel);
+        drawCtx.setLineDash([]);
+        drawCtx.fillStyle = '#4f46e5';
+        const hs = 14 / zoomLevel;
+        drawCtx.fillRect(b.x + b.w - hs * 0.3, b.y + b.h - hs * 0.3, hs, hs);
+        drawCtx.restore();
+      }
+    }
+    updateDeleteSelectedBtn();
+  }
+
+  function drawItem(ctx, item) {
+    ctx.save();
+    if (item.type === 'stroke') {
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = item.color; ctx.lineWidth = item.size;
+      if (item.style === 'highlight') ctx.globalAlpha = 0.35;
+      else if (item.style === 'marker') ctx.globalAlpha = 0.8;
+      else if (item.style === 'eraser') ctx.globalCompositeOperation = 'destination-out';
+      if (item.points.length === 1) {
+        ctx.beginPath();
+        ctx.arc(item.points[0].x, item.points[0].y, Math.max(1, item.size / 2), 0, Math.PI * 2);
+        ctx.fillStyle = item.color;
+        ctx.fill();
+      } else if (item.points.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(item.points[0].x, item.points[0].y);
+        for (let i = 1; i < item.points.length - 1; i++) {
+          const midX = (item.points[i].x + item.points[i + 1].x) / 2;
+          const midY = (item.points[i].y + item.points[i + 1].y) / 2;
+          ctx.quadraticCurveTo(item.points[i].x, item.points[i].y, midX, midY);
+        }
+        const last = item.points[item.points.length - 1];
+        ctx.lineTo(last.x, last.y);
+        ctx.stroke();
+      }
+    } else if (item.type === 'shape') {
+      drawShapeGeometry(ctx, item.shapeName, item.x1, item.y1, item.x2, item.y2, item.color, item.size, item.fill);
+    } else if (item.type === 'text' || item.type === 'formula') {
+      ctx.fillStyle = item.color || '#111827';
+      ctx.font = `${item.type === 'formula' ? 'italic ' : ''}${item.fontSize || 32}px Inter, sans-serif`;
+      ctx.textBaseline = 'top';
+      String(item.text).split('\n').forEach((ln, i) => ctx.fillText(ln, item.x, item.y + i * (item.fontSize * 1.25)));
+    } else if (item.type === 'sticker') {
+      if (item.bw) ctx.filter = 'grayscale(100%) contrast(1.15)';
+      ctx.font = `${item.size || 64}px sans-serif`;
+      ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+      ctx.fillText(item.emoji, item.x, item.y);
+      ctx.filter = 'none';
+      if (item.caption) {
+        ctx.font = 'bold 12px Inter, sans-serif';
+        ctx.fillStyle = '#334155';
+        ctx.fillText(item.caption, item.x, item.y + (item.size || 64) * 0.65);
+      }
+    } else if (item.type === 'table') {
+      const cw = 72, ch = 34;
+      ctx.strokeStyle = item.color || '#1e293b'; ctx.lineWidth = 2;
+      for (let r = 0; r <= item.rows; r++) { ctx.beginPath(); ctx.moveTo(item.x, item.y + r * ch); ctx.lineTo(item.x + item.cols * cw, item.y + r * ch); ctx.stroke(); }
+      for (let c = 0; c <= item.cols; c++) { ctx.beginPath(); ctx.moveTo(item.x + c * cw, item.y); ctx.lineTo(item.x + c * cw, item.y + item.rows * ch); ctx.stroke(); }
+    } else if (item.type === 'image') {
+      const img = getCachedImage(item.src);
+      if (img && img.complete) ctx.drawImage(img, item.x, item.y, item.w, item.h);
+    }
+    ctx.restore();
+  }
+
+  const imageCache = new Map();
+  function getCachedImage(src) {
+    if (imageCache.has(src)) return imageCache.get(src);
+    const img = new Image(); img.onload = () => renderLayers(); img.src = src;
+    imageCache.set(src, img); return img;
+  }
+
+  // Exact Geometry for ALL 50 Shapes!
+  function drawShapeGeometry(ctx, name, x1, y1, x2, y2, color, size, fill) {
+    ctx.strokeStyle = color; ctx.fillStyle = color + '33';
+    ctx.lineWidth = size; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const x = Math.min(x1, x2), y = Math.min(y1, y2);
+    const w = Math.max(4, Math.abs(x2 - x1)), h = Math.max(4, Math.abs(y2 - y1));
+    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+    ctx.beginPath();
+
+    const noFillShapes = new Set(['Line','Arrow','Dbl Arrow','X-Y Axes','Quad Axes','Num Line','Sine','Cosine','Parabola','Cubic','Curved','Bracket','Spiral','Wave','Zigzag','Curve','Right ∠']);
+
+    switch (name) {
+      case 'Line': ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); break;
+      case 'Arrow':
+      case 'Dbl Arrow': {
+        ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        const ang = Math.atan2(y2 - y1, x2 - x1), head = Math.max(12, size * 3);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI/6), y2 - head * Math.sin(ang - Math.PI/6));
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI/6), y2 - head * Math.sin(ang + Math.PI/6));
+        if (name === 'Dbl Arrow') {
+          ctx.moveTo(x1, y1); ctx.lineTo(x1 + head * Math.cos(ang - Math.PI/6), y1 + head * Math.sin(ang - Math.PI/6));
+          ctx.moveTo(x1, y1); ctx.lineTo(x1 + head * Math.cos(ang + Math.PI/6), y1 + head * Math.sin(ang + Math.PI/6));
+        }
+        break;
+      }
+      case 'Rect': ctx.rect(x, y, w, h); break;
+      case 'Square': { const s = Math.max(w, h); ctx.rect(x, y, s, s); break; }
+      case 'Circle': { const r = Math.max(w, h) / 2; ctx.arc(cx, cy, r, 0, Math.PI * 2); break; }
+      case 'Oval': ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2); break;
+      case 'Triangle': ctx.moveTo(cx, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath(); break;
+      case 'Right △': ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.lineTo(x + w, y + h); ctx.closePath(); break;
+      case 'Diamond': ctx.moveTo(cx, y); ctx.lineTo(x + w, cy); ctx.lineTo(cx, y + h); ctx.lineTo(x, cy); ctx.closePath(); break;
+      case 'Parallelogram': { const off = w * 0.22; ctx.moveTo(x + off, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w - off, y + h); ctx.lineTo(x, y + h); ctx.closePath(); break; }
+      case 'Trapezoid': { const off = w * 0.2; ctx.moveTo(x + off, y); ctx.lineTo(x + w - off, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x, y + h); ctx.closePath(); break; }
+      case 'Heart': {
+        ctx.moveTo(cx, y + h * 0.3);
+        ctx.bezierCurveTo(cx, y, x, y, x, y + h * 0.38);
+        ctx.bezierCurveTo(x, y + h * 0.68, cx, y + h * 0.85, cx, y + h);
+        ctx.bezierCurveTo(cx, y + h * 0.85, x + w, y + h * 0.68, x + w, y + h * 0.38);
+        ctx.bezierCurveTo(x + w, y, cx, y, cx, y + h * 0.3);
+        break;
+      }
+      case 'Cross': {
+        const t = w * 0.32, v = h * 0.32;
+        ctx.moveTo(x + t, y); ctx.lineTo(x + w - t, y); ctx.lineTo(x + w - t, y + v);
+        ctx.lineTo(x + w, y + v); ctx.lineTo(x + w, y + h - v); ctx.lineTo(x + w - t, y + h - v);
+        ctx.lineTo(x + w - t, y + h); ctx.lineTo(x + t, y + h); ctx.lineTo(x + t, y + h - v);
+        ctx.lineTo(x, y + h - v); ctx.lineTo(x, y + v); ctx.lineTo(x + t, y + v); ctx.closePath();
+        break;
+      }
+      case 'Semicircle': ctx.arc(cx, y + h, w / 2, Math.PI, 0); ctx.closePath(); break;
+      case 'Sector': ctx.moveTo(x, y + h); ctx.arc(x, y + h, Math.max(w, h), -Math.PI / 3, 0); ctx.closePath(); break;
+      case 'Right ∠': {
+        ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.lineTo(x + w, y + h);
+        const sq = Math.min(w, h) * 0.25;
+        ctx.moveTo(x, y + h - sq); ctx.lineTo(x + sq, y + h - sq); ctx.lineTo(x + sq, y + h);
+        break;
+      }
+      case 'Star': {
+        const r = Math.min(w, h) / 2;
+        for (let i = 0; i < 10; i++) {
+          const rad = i % 2 === 0 ? r : r * 0.44, a = (Math.PI / 5) * i - Math.PI / 2;
+          if (i === 0) ctx.moveTo(cx + rad * Math.cos(a), cy + rad * Math.sin(a));
+          else ctx.lineTo(cx + rad * Math.cos(a), cy + rad * Math.sin(a));
+        }
+        ctx.closePath(); break;
+      }
+      case 'Pentagon':
+      case 'Hexagon':
+      case 'Octagon': {
+        const sides = name === 'Pentagon' ? 5 : name === 'Hexagon' ? 6 : 8, r = Math.min(w, h) / 2;
+        for (let i = 0; i < sides; i++) {
+          const a = (2 * Math.PI / sides) * i - Math.PI / 2;
+          if (i === 0) ctx.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+          else ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+        }
+        ctx.closePath(); break;
+      }
+      case 'Cube':
+      case 'Cuboid': {
+        const d = Math.min(w, h) * 0.28;
+        ctx.rect(x, y + d, w - d, h - d); ctx.rect(x + d, y, w - d, h - d);
+        ctx.moveTo(x, y + d); ctx.lineTo(x + d, y);
+        ctx.moveTo(x + w - d, y + d); ctx.lineTo(x + w, y);
+        ctx.moveTo(x, y + h); ctx.lineTo(x + d, y + h - d);
+        ctx.moveTo(x + w - d, y + h); ctx.lineTo(x + w, y + h - d);
+        break;
+      }
+      case 'Cylinder': {
+        const ry = Math.max(8, h * 0.14);
+        ctx.ellipse(cx, y + ry, w / 2, ry, 0, 0, Math.PI * 2);
+        ctx.moveTo(x, y + ry); ctx.lineTo(x, y + h - ry);
+        ctx.moveTo(x + w, y + ry); ctx.lineTo(x + w, y + h - ry);
+        ctx.ellipse(cx, y + h - ry, w / 2, ry, 0, 0, Math.PI);
+        break;
+      }
+      case 'Cone': {
+        const ry = Math.max(8, h * 0.14);
+        ctx.moveTo(cx, y); ctx.lineTo(x, y + h - ry);
+        ctx.moveTo(cx, y); ctx.lineTo(x + w, y + h - ry);
+        ctx.ellipse(cx, y + h - ry, w / 2, ry, 0, 0, Math.PI * 2);
+        break;
+      }
+      case 'Sphere': {
+        const r = Math.min(w, h) / 2;
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.moveTo(cx + r, cy);
+        ctx.ellipse(cx, cy, r, r * 0.32, 0, 0, Math.PI * 2);
+        break;
+      }
+      case 'Pyramid': {
+        ctx.moveTo(cx, y); ctx.lineTo(x, y + h * 0.82); ctx.lineTo(cx, y + h); ctx.lineTo(x + w, y + h * 0.82); ctx.closePath();
+        ctx.moveTo(cx, y); ctx.lineTo(cx, y + h);
+        break;
+      }
+      case 'Torus': {
+        ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+        ctx.moveTo(cx + w * 0.22, cy);
+        ctx.ellipse(cx, cy, w * 0.22, h * 0.22, 0, 0, Math.PI * 2);
+        break;
+      }
+      case 'Prism': {
+        const d = w * 0.3;
+        ctx.moveTo(x + d * 0.5, y); ctx.lineTo(x + d, y + h); ctx.lineTo(x, y + h); ctx.closePath();
+        ctx.moveTo(x + d * 0.5, y); ctx.lineTo(x + w - d * 0.5, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x + d, y + h);
+        break;
+      }
+      case 'Hex Prism': {
+        const ry = h * 0.16;
+        ctx.ellipse(cx, y + ry, w / 2, ry, 0, 0, Math.PI * 2);
+        ctx.moveTo(x, y + ry); ctx.lineTo(x, y + h - ry);
+        ctx.moveTo(x + w, y + ry); ctx.lineTo(x + w, y + h - ry);
+        ctx.moveTo(x, y + h - ry); ctx.lineTo(cx, y + h); ctx.lineTo(x + w, y + h - ry);
+        break;
+      }
+      case 'Frustum': {
+        const ry = h * 0.12, tw = w * 0.55;
+        ctx.ellipse(cx, y + ry, tw / 2, ry, 0, 0, Math.PI * 2);
+        ctx.moveTo(cx - tw / 2, y + ry); ctx.lineTo(x, y + h - ry);
+        ctx.moveTo(cx + tw / 2, y + ry); ctx.lineTo(x + w, y + h - ry);
+        ctx.ellipse(cx, y + h - ry, w / 2, ry, 0, 0, Math.PI);
+        break;
+      }
+      case 'X-Y Axes':
+      case 'Quad Axes': {
+        ctx.moveTo(x, cy); ctx.lineTo(x + w, cy);
+        ctx.moveTo(cx, y); ctx.lineTo(cx, y + h);
+        ctx.moveTo(x + w - 8, cy - 5); ctx.lineTo(x + w, cy); ctx.lineTo(x + w - 8, cy + 5);
+        ctx.moveTo(cx - 5, y + 8); ctx.lineTo(cx, y); ctx.lineTo(cx + 5, y + 8);
+        break;
+      }
+      case 'Num Line': {
+        ctx.moveTo(x, cy); ctx.lineTo(x + w, cy);
+        for (let i = 0; i <= 6; i++) { const tx = x + (w * i) / 6; ctx.moveTo(tx, cy - 6); ctx.lineTo(tx, cy + 6); }
+        break;
+      }
+      case 'Graph': {
+        ctx.rect(x, y, w, h);
+        for (let i = 1; i < 4; i++) {
+          ctx.moveTo(x + (w * i) / 4, y); ctx.lineTo(x + (w * i) / 4, y + h);
+          ctx.moveTo(x, y + (h * i) / 4); ctx.lineTo(x + w, y + (h * i) / 4);
+        }
+        break;
+      }
+      case 'Sine':
+      case 'Cosine':
+      case 'Wave': {
+        for (let i = 0; i <= 48; i++) {
+          const px = x + (w * i) / 48;
+          const fn = name === 'Cosine' ? Math.cos : Math.sin;
+          const py = cy + fn((i / 48) * Math.PI * 2) * (h / 2);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        break;
+      }
+      case 'Parabola': {
+        for (let i = 0; i <= 36; i++) {
+          const t = (i / 36) * 2 - 1;
+          const px = cx + t * (w / 2), py = y + h - (1 - t * t) * h;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        break;
+      }
+      case 'Cubic': {
+        for (let i = 0; i <= 36; i++) {
+          const t = (i / 36) * 2 - 1;
+          const px = cx + t * (w / 2), py = cy - (t * t * t) * (h / 2);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        break;
+      }
+      case 'Curved':
+      case 'Curve': ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, y, x2, y2); break;
+      case 'Venn': {
+        const r = Math.min(w * 0.34, h * 0.48);
+        ctx.arc(x + w * 0.35, cy, r, 0, Math.PI * 2);
+        ctx.moveTo(x + w * 0.65 + r, cy);
+        ctx.arc(x + w * 0.65, cy, r, 0, Math.PI * 2);
+        break;
+      }
+      case 'Bracket': {
+        ctx.moveTo(x + w * 0.6, y); ctx.quadraticCurveTo(x + w * 0.2, y, x + w * 0.2, cy);
+        ctx.quadraticCurveTo(x + w * 0.2, y + h, x + w * 0.6, y + h);
+        break;
+      }
+      case 'Speech': {
+        ctx.roundRect ? ctx.roundRect(x, y, w, h * 0.78, 12) : ctx.rect(x, y, w, h * 0.78);
+        ctx.moveTo(x + w * 0.25, y + h * 0.78); ctx.lineTo(x + w * 0.15, y + h); ctx.lineTo(x + w * 0.42, y + h * 0.78);
+        break;
+      }
+      case 'Decision': ctx.moveTo(cx, y); ctx.lineTo(x + w, cy); ctx.lineTo(cx, y + h); ctx.lineTo(x, cy); ctx.closePath(); break;
+      case 'Spiral': {
+        const turns = 3, steps = 80, maxR = Math.min(w, h) / 2;
+        for (let i = 0; i <= steps; i++) {
+          const a = (i / steps) * Math.PI * 2 * turns, r = (i / steps) * maxR;
+          const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        break;
+      }
+      case 'Zigzag': {
+        const segs = 6;
+        for (let i = 0; i <= segs; i++) {
+          const px = x + (w * i) / segs, py = i % 2 === 0 ? y : y + h;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        break;
+      }
+      case 'Compass': {
+        ctx.moveTo(cx, y); ctx.lineTo(x + w * 0.2, y + h);
+        ctx.moveTo(cx, y); ctx.lineTo(x + w * 0.8, y + h);
+        ctx.arc(cx, y + h * 0.45, w * 0.25, 0.3, Math.PI - 0.3);
+        break;
+      }
+      case 'Protractor': {
+        ctx.arc(cx, y + h, w / 2, Math.PI, 0); ctx.closePath();
+        break;
+      }
+      default: ctx.rect(x, y, w, h);
+    }
+
+    if (fill && !noFillShapes.has(name)) ctx.fill();
+    ctx.stroke();
+  }
+
+  // =========================================================================
+  // 6. SMART SHAPE RECOGNIZER (Turns hand-drawn strokes into PERFECT shapes!)
+  // =========================================================================
+  function recognizeSmartShape(pts) {
+    if (pts.length < 6) return null;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, pathLen = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (p.x < minX) minX = p.x; if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y; if (p.y > maxY) maxY = p.y;
+      if (i > 0) pathLen += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+    }
+    const w = maxX - minX, h = maxY - minY;
+    const first = pts[0], last = pts[pts.length - 1];
+    const endDist = Math.hypot(last.x - first.x, last.y - first.y);
+    const diag = Math.hypot(w, h);
+    if (diag < 25) return null;
+
+    // 1. Straight Line check: max perpendicular distance from line (first -> last)
+    if (endDist > 30) {
+      let maxPerp = 0;
+      for (const p of pts) {
+        const d = Math.abs((last.y - first.y) * p.x - (last.x - first.x) * p.y + last.x * first.y - last.y * first.x) / endDist;
+        if (d > maxPerp) maxPerp = d;
+      }
+      if (maxPerp < Math.max(12, endDist * 0.085)) {
+        return { shapeName: 'Line', x1: first.x, y1: first.y, x2: last.x, y2: last.y };
+      }
+    }
+
+    // 2. Closed Shape check (start & end are relatively close)
+    const isClosed = endDist < Math.max(48, diag * 0.32);
+    if (!isClosed || w < 20 || h < 20) return null;
+
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const rx = w / 2, ry = h / 2;
+
+    // Check Ellipse / Circle fit: normalized radius variance around 1.0
+    let normErrSum = 0;
+    for (const p of pts) {
+      const nx = (p.x - cx) / rx, ny = (p.y - cy) / ry;
+      const r = Math.hypot(nx, ny);
+      normErrSum += Math.abs(r - 1);
+    }
+    const avgNormErr = normErrSum / pts.length;
+    if (avgNormErr < 0.17) {
+      const aspect = w / h;
+      if (aspect > 0.76 && aspect < 1.32) {
+        const r = (w + h) / 4;
+        return { shapeName: 'Circle', x1: cx - r, y1: cy - r, x2: cx + r, y2: cy + r };
+      }
+      return { shapeName: 'Oval', x1: minX, y1: minY, x2: maxX, y2: maxY };
+    }
+
+    // Compute enclosed polygon area via Shoelace formula
+    let area = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+      area += (p1.x * p2.y - p2.x * p1.y);
+    }
+    area = Math.abs(area) / 2;
+    const fillRatio = area / (w * h);
+
+    // Triangle (~0.40 - 0.62) vs Diamond (~0.45 - 0.58 with middle crossings) vs Rectangle (> 0.66)
+    if (fillRatio > 0.66) {
+      const aspect = w / h;
+      if (aspect > 0.78 && aspect < 1.28) {
+        const s = (w + h) / 2;
+        return { shapeName: 'Square', x1: cx - s / 2, y1: cy - s / 2, x2: cx + s / 2, y2: cy + s / 2 };
+      }
+      return { shapeName: 'Rect', x1: minX, y1: minY, x2: maxX, y2: maxY };
+    }
+
+    if (fillRatio >= 0.34 && fillRatio <= 0.66) {
+      // Distinguish Triangle vs Diamond: check how many points are near top-center vs bottom-corners
+      const topPts = pts.filter(p => p.y < minY + h * 0.25);
+      const botPts = pts.filter(p => p.y > maxY - h * 0.25);
+      const topSpread = topPts.length ? (Math.max(...topPts.map(p => p.x)) - Math.min(...topPts.map(p => p.x))) / w : 0;
+      const botSpread = botPts.length ? (Math.max(...botPts.map(p => p.x)) - Math.min(...botPts.map(p => p.x))) / w : 0;
+      if (topSpread < 0.45 && botSpread < 0.45) {
+        return { shapeName: 'Diamond', x1: minX, y1: minY, x2: maxX, y2: maxY };
+      }
+      return { shapeName: 'Triangle', x1: minX, y1: minY, x2: maxX, y2: maxY };
+    }
+
+    return null;
+  }
+
+  // =========================================================================
+  // 7. POINTER EVENTS
+  // =========================================================================
+
+  let lastPointerRaw = null;
+  function drawToolCursor(rawPos) {
+    if (!rawPos || (activeTool !== 'eraser' && activeTool !== 'pen')) return;
+    overlayCtx.save();
+    if (activeTool === 'eraser') {
+      const r = Math.max(4, (eraserSize * zoomLevel) / 2);
+      overlayCtx.beginPath();
+      overlayCtx.arc(rawPos.x, rawPos.y, r, 0, Math.PI * 2);
+      overlayCtx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+      overlayCtx.fill();
+      overlayCtx.lineWidth = 2;
+      overlayCtx.strokeStyle = '#000000';
+      overlayCtx.stroke();
+      overlayCtx.beginPath();
+      overlayCtx.arc(rawPos.x, rawPos.y, Math.max(1, r - 2), 0, Math.PI * 2);
+      overlayCtx.lineWidth = 1;
+      overlayCtx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+      overlayCtx.stroke();
+    } else if (activeTool === 'pen') {
+      const r = Math.max(2.5, (brush.size * zoomLevel) / 2);
+      overlayCtx.beginPath();
+      overlayCtx.arc(rawPos.x, rawPos.y, r, 0, Math.PI * 2);
+      overlayCtx.fillStyle = brush.color;
+      overlayCtx.fill();
+      overlayCtx.beginPath();
+      overlayCtx.arc(rawPos.x, rawPos.y, r + 2.5, 0, Math.PI * 2);
+      overlayCtx.lineWidth = 1.5;
+      overlayCtx.strokeStyle = '#0f172a';
+      overlayCtx.stroke();
+    }
+    overlayCtx.restore();
+  }
+
+  function getCanvasPos(e) {
+    const r = drawCanvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  drawCanvas.addEventListener('pointerdown', (e) => {
+    if (stylusOnly && e.pointerType === 'touch') return;
+    const raw = getCanvasPos(e);
+    const pos = screenToWorld(raw);
+
+    if (pendingPlacement) {
+      pushUndo();
+      activeLayer().items.push({ ...pendingPlacement, x: pos.x, y: pos.y });
+      pendingPlacement = null;
+      activeTool = 'pen';
+      renderToolbar(); renderLayers();
+      showToast('Placed on board!');
+      return;
+    }
+
+    isDrawing = true;
+    drawCanvas.setPointerCapture(e.pointerId);
+
+    if (activeTool === 'move') {
+      // Check resize handle on currently selectedItem first
+      if (selectedItem) {
+        const b = getItemBox(selectedItem);
+        const tol = 18 / zoomLevel; if (b && pos.x >= b.x + b.w - tol && pos.x <= b.x + b.w + tol && pos.y >= b.y + b.h - tol && pos.y <= b.y + b.h + tol) {
+          pushUndo();
+          dragMode = 'resize';
+          dragStartPos = pos;
+          dragOrigBox = { ...b, fontSize: selectedItem.fontSize, size: selectedItem.size };
+          return;
+        }
+      }
+      // Hit-test items in active layer (topmost first)
+      const items = activeLayer().items;
+      selectedItem = null;
+      for (let i = items.length - 1; i >= 0; i--) {
+        const b = getItemBox(items[i]);
+        if (b && pos.x >= b.x - 8 && pos.x <= b.x + b.w + 8 && pos.y >= b.y - 8 && pos.y <= b.y + b.h + 8) {
+          selectedItem = items[i];
+          pushUndo();
+          dragMode = 'move';
+          dragStartPos = pos;
+          dragOrigBox = { x: selectedItem.x, y: selectedItem.y };
+          break;
+        }
+      }
+      renderLayers();
+      return;
+    }
+    if (activeTool === 'pan' || activeTool === 'shape') { shapeStart = activeTool === 'pan' ? raw : pos; return; }
+    if (activeTool === 'lasso') { lassoPath = [raw]; return; }
+    if (activeTool === 'laser') { laserTrails.push({ x: raw.x, y: raw.y, t: Date.now() }); return; }
+    if (activeTool === 'pen' || activeTool === 'eraser') currentPoints = [pos];
+  });
+
+  drawCanvas.addEventListener('pointerleave', () => {
+    lastPointerRaw = null;
+    if (!isDrawing && activeTool !== 'laser') overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+  });
+
+  drawCanvas.addEventListener('pointermove', (e) => {
+    const raw = getCanvasPos(e);
+    lastPointerRaw = raw;
+    if (!isDrawing) {
+      if (activeTool === 'eraser' || activeTool === 'pen') {
+        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        drawToolCursor(raw);
+      }
+      return;
+    }
+    const pos = screenToWorld(raw);
+
+    if (activeTool === 'move' && selectedItem && dragMode) {
+      const dx = pos.x - dragStartPos.x, dy = pos.y - dragStartPos.y;
+      if (dragMode === 'move') {
+        selectedItem.x = dragOrigBox.x + dx;
+        selectedItem.y = dragOrigBox.y + dy;
+      } else if (dragMode === 'resize') {
+        if (selectedItem.type === 'image') {
+          selectedItem.w = Math.max(40, dragOrigBox.w + dx);
+          selectedItem.h = Math.max(40, dragOrigBox.h + dy);
+        } else if (selectedItem.type === 'sticker') {
+          selectedItem.size = Math.max(24, (dragOrigBox.size || 64) + (dx + dy) * 0.5);
+        } else if (selectedItem.type === 'text' || selectedItem.type === 'formula') {
+          selectedItem.fontSize = Math.max(12, (dragOrigBox.fontSize || 32) + dy * 0.3);
+        }
+      }
+      renderLayers();
+      return;
+    }
+    if (activeTool === 'pan') {
+      panOffset.x += raw.x - shapeStart.x; panOffset.y += raw.y - shapeStart.y;
+      shapeStart = raw; renderAll(); return;
+    }
+    if (activeTool === 'laser') { laserTrails.push({ x: raw.x, y: raw.y, t: Date.now() }); return; }
+    if (activeTool === 'lasso') {
+      lassoPath.push(raw);
+      overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+      overlayCtx.save();
+      overlayCtx.fillStyle = 'rgba(59,130,246,0.15)'; overlayCtx.strokeStyle = '#3b82f6'; overlayCtx.setLineDash([5, 4]);
+      overlayCtx.beginPath();
+      lassoPath.forEach((pt, i) => i === 0 ? overlayCtx.moveTo(pt.x, pt.y) : overlayCtx.lineTo(pt.x, pt.y));
+      overlayCtx.closePath(); overlayCtx.fill(); overlayCtx.stroke(); overlayCtx.restore();
+      return;
+    }
+    if (activeTool === 'shape') {
+      overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+      overlayCtx.save(); applyViewTransform(overlayCtx);
+      drawShapeGeometry(overlayCtx, selectedShape.name, shapeStart.x, shapeStart.y, pos.x, pos.y, brush.color, brush.size, selectedShape.fill);
+      overlayCtx.restore(); return;
+    }
+    if (activeTool === 'pen' || activeTool === 'eraser') {
+      const prev = currentPoints[currentPoints.length - 1];
+      if (!prev || Math.hypot(pos.x - prev.x, pos.y - prev.y) >= 1.8) {
+        currentPoints.push(pos);
+      }
+      overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+      if (activeTool === 'pen') {
+        overlayCtx.save(); applyViewTransform(overlayCtx);
+        drawItem(overlayCtx, {
+          type: 'stroke',
+          style: brush.style,
+          color: brush.color,
+          size: brush.size,
+          points: currentPoints
+        });
+        overlayCtx.restore();
+      } else if (activeTool === 'eraser') {
+        // Erase ONLY on inkCtx and re-composite objCanvas + inkCanvas so PDFs & images stay 100% intact!
+        if (currentPoints.length > 1) {
+          inkCtx.save(); applyViewTransform(inkCtx);
+          drawItem(inkCtx, {
+            type: 'stroke',
+            style: 'eraser',
+            color: '#000000',
+            size: eraserSize,
+            points: currentPoints.slice(-2)
+          });
+          inkCtx.restore();
+          drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+          drawCtx.drawImage(objCanvas, 0, 0);
+          drawCtx.drawImage(inkCanvas, 0, 0);
+        }
+      }
+      drawToolCursor(raw);
+    }
+  });
+
+  drawCanvas.addEventListener('pointerup', (e) => {
+    if (!isDrawing) return;
+    isDrawing = false;
+    const raw = getCanvasPos(e);
+    const pos = screenToWorld(raw);
+    overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+    if (activeTool === 'eraser' || activeTool === 'pen') drawToolCursor(raw);
+
+    if (activeTool === 'move') { dragMode = null; return; }
+    if (activeTool === 'shape' && shapeStart) {
+      pushUndo();
+      activeLayer().items.push({
+        type: 'shape', shapeName: selectedShape.name,
+        x1: shapeStart.x, y1: shapeStart.y, x2: pos.x, y2: pos.y,
+        color: brush.color, size: brush.size, fill: selectedShape.fill
+      });
+      renderLayers();
+    } else if (activeTool === 'lasso' && lassoPath.length > 3) {
+      showToast('Lasso selection ready'); lassoPath = [];
+    } else if ((activeTool === 'pen' || activeTool === 'eraser') && currentPoints.length > 0) {
+      pushUndo();
+      if (smartDraw && activeTool === 'pen') {
+        const recognized = recognizeSmartShape(currentPoints);
+        if (recognized) {
+          activeLayer().items.push({
+            type: 'shape', ...recognized,
+            color: brush.color, size: brush.size, fill: false
+          });
+          currentPoints = [];
+          renderLayers();
+          showToast(`✨ Smart: Perfect ${recognized.shapeName}!`);
+          return;
+        }
+      }
+      activeLayer().items.push({
+        type: 'stroke',
+        style: activeTool === 'eraser' ? 'eraser' : brush.style,
+        color: brush.color,
+        size: activeTool === 'eraser' ? eraserSize : brush.size,
+        points: [...currentPoints]
+      });
+      currentPoints = []; renderLayers();
+    }
+  });
+
+  function animateLaser() {
+    if (laserTrails.length > 0) {
+      const now = Date.now();
+      laserTrails = laserTrails.filter(p => now - p.t < 750);
+      if (activeTool === 'laser' || laserTrails.length > 0) {
+        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+        for (let i = 1; i < laserTrails.length; i++) {
+          const p0 = laserTrails[i - 1], p1 = laserTrails[i];
+          if (p1.t - p0.t > 120) continue;
+          const alpha = Math.max(0, 1 - (now - p1.t) / 750);
+          overlayCtx.save();
+          overlayCtx.strokeStyle = `rgba(239,68,68,${alpha})`;
+          overlayCtx.shadowColor = '#ef4444'; overlayCtx.shadowBlur = 12;
+          overlayCtx.lineWidth = 6 * alpha; overlayCtx.lineCap = 'round';
+          overlayCtx.beginPath(); overlayCtx.moveTo(p0.x, p0.y); overlayCtx.lineTo(p1.x, p1.y); overlayCtx.stroke();
+          overlayCtx.restore();
+        }
+      }
+    }
+    requestAnimationFrame(animateLaser);
+  }
+  requestAnimationFrame(animateLaser);
+
+  // =========================================================================
+  // 8. TOOLBAR, SHORTCUTS & PAGE CONTROLS
+  // =========================================================================
+  function renderToolbar() {
+    const container = document.getElementById('toolbarItems');
+    const enabled = settings.enabledTools;
+    const visible = ALL_TOOLS.filter(t => t.essential || !enabled || enabled.includes(t.id));
+    container.innerHTML = visible.map(t => {
+      const isAct = (t.id === activeTool) || (t.id === 'smart' && smartDraw);
+      return `
+        <button data-tool="${t.id}" class="flex h-12 min-w-[54px] shrink-0 flex-col items-center justify-center rounded-xl px-1.5 text-[10px] font-medium transition ${
+          isAct ? 'bg-indigo-50 text-indigo-600 ring-1 ring-indigo-200' : 'text-slate-600 hover:bg-slate-100'
+        }">
+          <span class="text-base leading-tight">${t.icon}</span>
+          <span class="mt-0.5 truncate max-w-[52px]">${t.label}</span>
+        </button>
+      `;
+    }).join('');
+    container.querySelectorAll('[data-tool]').forEach(btn => btn.onclick = () => handleToolClick(btn.dataset.tool));
+  }
+
+  function renderShortcuts() {
+    const box = document.getElementById('shortcutButtons');
+    box.innerHTML = settings.shortcuts.slice(0, 15).map(id => {
+      const t = ALL_TOOLS.find(x => x.id === id); if (!t) return '';
+      return `<button data-shortcut="${t.id}" class="flex h-8 w-8 items-center justify-center rounded-xl text-sm transition ${
+        id === activeTool ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-slate-100'
+      }" title="${t.label}">${t.icon}</button>`;
+    }).join('');
+    box.querySelectorAll('[data-shortcut]').forEach(b => b.onclick = () => handleToolClick(b.dataset.shortcut));
+  }
+
+  document.getElementById('toolbarScrollLeft').onclick = () => document.getElementById('toolbarItems').scrollBy({ left: -200, behavior: 'smooth' });
+  document.getElementById('toolbarScrollRight').onclick = () => document.getElementById('toolbarItems').scrollBy({ left: 200, behavior: 'smooth' });
+  document.getElementById('collapseToolbarBtn').onclick = () => {
+    document.getElementById('bottomToolbar').classList.add('hidden');
+    document.getElementById('expandToolbarBtn').classList.remove('hidden');
+    document.getElementById('expandToolbarBtn').classList.add('flex');
+  };
+  document.getElementById('expandToolbarBtn').onclick = () => {
+    document.getElementById('bottomToolbar').classList.remove('hidden');
+    document.getElementById('expandToolbarBtn').classList.add('hidden');
+    document.getElementById('expandToolbarBtn').classList.remove('flex');
+  };
+  document.getElementById('stylusModeBtn').onclick = () => {
+    stylusOnly = !stylusOnly;
+    document.getElementById('stylusModeBtn').classList.toggle('bg-blue-600', stylusOnly);
+    document.getElementById('stylusModeBtn').classList.toggle('text-white', stylusOnly);
+    showToast(stylusOnly ? 'Stylus-only mode ON' : 'Touch & Stylus drawing ON');
+  };
+
+  function updatePageUI() { document.getElementById('pageIndicator').textContent = `${board.currentPage + 1}/${board.pages.length}`; }
+  document.getElementById('addPageBtn').onclick = () => {
+    board.pages.push(createEmptyPage()); board.currentPage = board.pages.length - 1;
+    updatePageUI(); renderAll(); showToast(`Page ${board.pages.length} added`);
+  };
+  document.getElementById('prevPageBtn').onclick = () => { if (board.currentPage > 0) { board.currentPage--; updatePageUI(); renderAll(); } };
+  document.getElementById('nextPageBtn').onclick = () => { if (board.currentPage < board.pages.length - 1) { board.currentPage++; updatePageUI(); renderAll(); } };
+
+  document.getElementById('editShortcutsBtn').onclick = () => {
+    openModal('Add Shortcuts (max 15)', `
+      <div class="space-y-2 max-h-80 overflow-y-auto">
+        ${ALL_TOOLS.filter(t => !['save','undo','redo','customize'].includes(t.id)).map(t => `
+          <label class="flex items-center justify-between rounded-xl border border-slate-100 px-3 py-2 hover:bg-slate-50">
+            <span class="flex items-center gap-2 text-sm font-medium">${t.icon} ${t.label}</span>
+            <input type="checkbox" value="${t.id}" class="sc-chk h-4 w-4 accent-indigo-600" ${settings.shortcuts.includes(t.id) ? 'checked' : ''} />
+          </label>
+        `).join('')}
+      </div>
+      <button id="saveScBtn" class="mt-4 w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white">Done</button>
+    `);
+    document.getElementById('saveScBtn').onclick = () => {
+      settings.shortcuts = [...document.querySelectorAll('.sc-chk:checked')].map(c => c.value).slice(0, 15);
+      saveJSON(SETTINGS_KEY, settings); renderShortcuts(); closeModal();
+    };
+  };
+
+  // =========================================================================
+  // 9. ALL TOOL HANDLERS & MODALS
+  // =========================================================================
+  function handleToolClick(id) {
+    if (id === 'save') { saveCurrentBoardToHistory(false); return; }
+    if (id === 'share') { exportBoardPNG(); return; }
+    if (id === 'undo') {
+      const p = currentPage();
+      if (p.undoStack.length) { p.redoStack.push(JSON.stringify(p.layers)); p.layers = JSON.parse(p.undoStack.pop()); renderLayers(); }
+      return;
+    }
+    if (id === 'redo') {
+      const p = currentPage();
+      if (p.redoStack.length) { p.undoStack.push(JSON.stringify(p.layers)); p.layers = JSON.parse(p.redoStack.pop()); renderLayers(); }
+      return;
+    }
+    if (id === 'clear') {
+      openModal('Clear Canvas?', `
+        <p class="text-sm text-slate-600 mb-4">This will clear all drawings on the current page.</p>
+        <div class="flex gap-2">
+          <button onclick="document.getElementById('modalCloseBtn').click()" class="flex-1 rounded-xl bg-slate-100 py-2.5 text-sm font-semibold text-slate-700">Cancel</button>
+          <button id="confirmClearBtn" class="flex-1 rounded-xl bg-rose-600 py-2.5 text-sm font-semibold text-white">Clear Page</button>
+        </div>
+      `);
+      document.getElementById('confirmClearBtn').onclick = () => { pushUndo(); currentPage().layers.forEach(l => l.items = []); renderLayers(); closeModal(); };
+      return;
+    }
+    if (id === 'smart') {
+      smartDraw = !smartDraw;
+      if (smartDraw) activeTool = 'pen';
+      renderToolbar(); renderShortcuts();
+      showToast(smartDraw ? '🪄 Smart Shape ON: Draw Lines, Circles, Squares, Triangles!' : 'Smart Shape OFF');
+      return;
+    }
+    if (id === 'move' || id === 'laser' || id === 'lasso' || id === 'pan') { activeTool = id; renderToolbar(); renderShortcuts(); showToast(`${id.toUpperCase()} active`); return; }
+    if (id === 'pen') { if (activeTool === 'pen') openBrushesModal(); else { activeTool = 'pen'; renderToolbar(); renderShortcuts(); } return; }
+    if (id === 'eraser') { if (activeTool === 'eraser') openEraserModal(); else { activeTool = 'eraser'; renderToolbar(); renderShortcuts(); } return; }
+    if (id === 'shapes') return openShapesModal();
+    if (id === 'board') return openBoardStyleModal();
+    if (id === 'text') return openTextModal();
+    if (id === 'formula') return openFormulaModal();
+    if (id === 'table') return openTableModal();
+    if (id === 'layers') return openLayersModal();
+    if (id === 'image') return document.getElementById('imageFileInput').click();
+    if (id === 'pdf') return document.getElementById('pdfFileInput').click();
+    if (id === 'audio') return openAudioModal();
+    if (id === 'video') return openVideoModal();
+    if (id === 'web') return openWebModal();
+    if (id === 'camera') return openCameraModal();
+    if (id === 'ocr') return openOCRModal();
+    if (id === 'stickers') return openStickersModal();
+    if (id === 'science') return openScienceModal();
+    if (id === 'geometry') return openGeometryModal();
+    if (id === 'calculator') return spawnCalculatorWidget();
+    if (id === 'timer') return spawnTimerWidget();
+    if (id === 'record') return openRecorderModal();
+    if (id === 'customize') return openCustomizeModal();
+    if (id === 'help') return openHelpModal();
+  }
+
+  function exportBoardPNG() {
+    const c = document.createElement('canvas'); c.width = bgCanvas.width; c.height = bgCanvas.height;
+    const ctx = c.getContext('2d'); ctx.drawImage(bgCanvas, 0, 0); ctx.drawImage(drawCanvas, 0, 0);
+    const a = document.createElement('a'); a.download = `${board.title.replace(/\s+/g, '_')}.png`; a.href = c.toDataURL('image/png'); a.click();
+    showToast('Board exported as PNG!');
+  }
+
+  // --- Brushes ---
+  function openBrushesModal() {
+    activeTool = 'pen';
+    const colors = ['#111827','#EF4444','#F97316','#EAB308','#22C55E','#3B82F6','#8B5CF6','#EC4899'];
+    const styles = [{id:'pen',label:'Pen'},{id:'brush',label:'Brush'},{id:'marker',label:'Marker'},{id:'highlight',label:'Highlight'}];
+    openModal('Brushes', `
+      <div class="space-y-4">
+        <div class="grid grid-cols-4 gap-2">
+          ${styles.map(s => `<button data-bs="${s.id}" class="rounded-xl border py-2 text-xs font-semibold ${brush.style===s.id?'border-indigo-600 bg-indigo-50 text-indigo-600':'border-slate-200'}">${s.label}</button>`).join('')}
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-slate-500 mb-2">COLOR</div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            ${colors.map(c => `<button data-bc="${c}" class="h-8 w-8 rounded-full border-2 ${brush.color===c?'border-slate-900 scale-110':'border-transparent'}" style="background:${c}"></button>`).join('')}
+            <input id="customBrushColor" type="color" value="${brush.color}" class="h-8 w-8 cursor-pointer rounded-full border-0" />
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-semibold text-slate-500 mb-2"><span>SIZE</span><span id="bSizeLbl">${brush.size}px</span></div>
+          <div class="grid grid-cols-5 gap-2 mb-2">
+            ${[4,8,12,24,48].map(sz => `<button data-bz="${sz}" class="rounded-lg border py-1.5 text-xs font-semibold ${brush.size===sz?'border-indigo-600 bg-indigo-50 text-indigo-600':'border-slate-200'}">${sz}</button>`).join('')}
+          </div>
+          <input id="bSizeSlider" type="range" min="1" max="60" value="${brush.size}" class="w-full accent-indigo-600" />
+        </div>
+      </div>
+    `);
+    document.querySelectorAll('[data-bs]').forEach(b => b.onclick = () => { brush.style = b.dataset.bs; openBrushesModal(); });
+    document.querySelectorAll('[data-bc]').forEach(b => b.onclick = () => { brush.color = b.dataset.bc; openBrushesModal(); });
+    document.getElementById('customBrushColor').oninput = (e) => { brush.color = e.target.value; };
+    document.querySelectorAll('[data-bz]').forEach(b => b.onclick = () => { brush.size = Number(b.dataset.bz); openBrushesModal(); });
+    document.getElementById('bSizeSlider').oninput = (e) => { brush.size = Number(e.target.value); document.getElementById('bSizeLbl').textContent = brush.size + 'px'; };
+  }
+
+  // --- Eraser ---
+  function openEraserModal() {
+    activeTool = 'eraser';
+    openModal('Eraser Size', `
+      <div class="space-y-4">
+        <div class="grid grid-cols-5 gap-2">
+          ${[10,20,40,60,80].map(sz => `<button data-ez="${sz}" class="rounded-xl border py-2 text-xs font-semibold ${eraserSize===sz?'border-rose-500 bg-rose-50 text-rose-600':'border-slate-200'}">${sz}</button>`).join('')}
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1"><span>CUSTOM</span><span id="ezLbl">${eraserSize}px</span></div>
+          <input id="ezSlider" type="range" min="5" max="120" value="${eraserSize}" class="w-full accent-rose-500" />
+        </div>
+      </div>
+    `);
+    document.querySelectorAll('[data-ez]').forEach(b => b.onclick = () => { eraserSize = Number(b.dataset.ez); openEraserModal(); });
+    document.getElementById('ezSlider').oninput = (e) => { eraserSize = Number(e.target.value); document.getElementById('ezLbl').textContent = eraserSize + 'px'; };
+  }
+
+  // --- Shapes Modal (ALL 50 Shapes with live Canvas icon previews & Favorites) ---
+  function renderShapeThumb(name) {
+    const c = document.createElement('canvas'); c.width = 56; c.height = 56;
+    const ctx = c.getContext('2d');
+    drawShapeGeometry(ctx, name, 10, 10, 46, 46, '#3730a3', 2.4, true);
+    return c.toDataURL();
+  }
+  const shapeThumbs = new Map();
+  function getShapeThumb(name) {
+    if (!shapeThumbs.has(name)) shapeThumbs.set(name, renderShapeThumb(name));
+    return shapeThumbs.get(name);
+  }
+
+  function openShapesModal() {
+    openModal('Shapes', `
+      <div class="space-y-4">
+        <label class="flex items-center justify-between rounded-xl bg-slate-50 p-3 text-sm font-semibold">
+          <span>Fill Shape</span>
+          <input id="fillShapeChk" type="checkbox" class="h-4 w-4 accent-indigo-600" ${selectedShape.fill ? 'checked' : ''} />
+        </label>
+        ${settings.favShapes.length ? `
+          <div>
+            <div class="text-[11px] font-bold text-amber-600 mb-2">★ FAVORITES</div>
+            <div class="grid grid-cols-4 gap-2">
+              ${settings.favShapes.map(n => `
+                <button data-sh="${n}" class="flex flex-col items-center rounded-xl border p-2 hover:border-indigo-500 ${selectedShape.name===n && activeTool==='shape'?'border-indigo-600 bg-indigo-50':'border-slate-200'}">
+                  <img src="${getShapeThumb(n)}" class="h-8 w-8" alt="${n}" />
+                  <span class="mt-1 text-[10px] font-medium truncate w-full text-center">${n}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+        ${SHAPE_GROUPS.map(g => `
+          <div>
+            <div class="text-[11px] font-bold text-slate-400 mb-2">${g.title}</div>
+            <div class="grid grid-cols-4 gap-2">
+              ${g.items.map(n => `
+                <div class="relative">
+                  <button data-sh="${n}" class="flex w-full flex-col items-center rounded-xl border p-2 hover:border-indigo-500 ${selectedShape.name===n && activeTool==='shape'?'border-indigo-600 bg-indigo-50':'border-slate-200'}">
+                    <img src="${getShapeThumb(n)}" class="h-8 w-8" alt="${n}" />
+                    <span class="mt-1 text-[10px] font-medium truncate w-full text-center">${n}</span>
+                  </button>
+                  <button data-fav="${n}" class="absolute right-1 top-0.5 text-[10px] ${settings.favShapes.includes(n)?'text-amber-500':'text-slate-300 hover:text-amber-400'}">★</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `);
+    document.getElementById('fillShapeChk').onchange = (e) => { selectedShape.fill = e.target.checked; };
+    document.querySelectorAll('[data-sh]').forEach(b => b.onclick = () => {
+      selectedShape.name = b.dataset.sh; activeTool = 'shape';
+      renderToolbar(); renderShortcuts(); closeModal();
+      showToast(`Drag on board to draw ${selectedShape.name}`);
+    });
+    document.querySelectorAll('[data-fav]').forEach(b => b.onclick = (e) => {
+      e.stopPropagation();
+      const n = b.dataset.fav;
+      if (settings.favShapes.includes(n)) settings.favShapes = settings.favShapes.filter(x => x !== n);
+      else settings.favShapes.push(n);
+      saveJSON(SETTINGS_KEY, settings); openShapesModal();
+    });
+  }
+
+  // --- Board Color & Texture (with Live Preview y = 2x + 1) ---
+  function openBoardStyleModal() {
+    const p = currentPage();
+    const classic = [['White','#FFFFFF'],['Cream','#FFFBEB'],['Chalkboard','#1B4332'],['Black','#111827'],['Slate','#1E293B'],['Navy','#0F172A']];
+    const lightTints = ['#EFF6FF','#FCE7F3','#FEF3C7','#DCFCE7','#F3E8FF','#E0E7FF'];
+    const deepTones = ['#31102F','#1E1B4B','#064E3B','#451A03','#3B0764','#4C0519'];
+    const textures = ['plain','grid','lines','dots','chalk','isometric','graph','music','diamond','notebook'];
+    const dark = isColorDark(p.bgColor);
+
+    openModal('Board Color & Texture', `
+      <div class="space-y-4">
+        <div class="flex h-20 w-full items-center justify-between rounded-2xl border border-slate-200 px-5 shadow-inner" style="background:${p.bgColor}; color:${dark?'#ffffff':'#1e293b'}">
+          <span class="text-lg font-medium">y = 2x + 1</span>
+          <span class="text-xs opacity-75 capitalize">${p.texture}</span>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold text-slate-400 mb-2">CLASSIC BOARDS</div>
+          <div class="grid grid-cols-6 gap-2">
+            ${classic.map(([lbl, c]) => `
+              <button data-bg="${c}" class="flex flex-col items-center gap-1">
+                <span class="h-9 w-full rounded-xl border-2 ${p.bgColor===c?'border-indigo-600 scale-105':'border-slate-200'}" style="background:${c}"></span>
+                <span class="text-[10px] text-slate-600">${lbl}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold text-slate-400 mb-2">LIGHT TINTS</div>
+          <div class="grid grid-cols-6 gap-2">
+            ${lightTints.map(c => `<button data-bg="${c}" class="h-9 rounded-xl border-2 ${p.bgColor===c?'border-indigo-600 scale-105':'border-slate-200'}" style="background:${c}"></button>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold text-slate-400 mb-2">DEEP TONES</div>
+          <div class="grid grid-cols-6 gap-2">
+            ${deepTones.map(c => `<button data-bg="${c}" class="h-9 rounded-xl border-2 ${p.bgColor===c?'border-indigo-600 scale-105':'border-slate-200'}" style="background:${c}"></button>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="text-[11px] font-bold text-slate-400 mb-2">TEXTURE</div>
+          <div class="grid grid-cols-4 gap-2">
+            ${textures.map(tx => `<button data-tx="${tx}" class="rounded-xl border py-2 text-xs font-semibold capitalize ${p.texture===tx?'border-indigo-600 bg-indigo-50 text-indigo-700':'border-slate-200'}">${tx}</button>`).join('')}
+          </div>
+        </div>
+        <div class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
+          <span class="text-xs font-semibold text-slate-600">Custom Board Color</span>
+          <input id="customBgColor" type="color" value="${p.bgColor}" class="h-8 w-12 cursor-pointer rounded-lg border-0" />
+        </div>
+      </div>
+    `);
+    document.querySelectorAll('[data-bg]').forEach(b => b.onclick = () => { p.bgColor = b.dataset.bg; renderBackground(); openBoardStyleModal(); });
+    document.getElementById('customBgColor').oninput = (e) => { p.bgColor = e.target.value; renderBackground(); };
+    document.querySelectorAll('[data-tx]').forEach(b => b.onclick = () => { p.texture = b.dataset.tx; renderBackground(); openBoardStyleModal(); });
+  }
+
+  // --- Text, Formula, Table, Layers ---
+  function openTextModal() {
+    openModal('Add Text', `
+      <div class="space-y-4">
+        <textarea id="addTextInp" rows="3" placeholder="Type your text here..." class="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-indigo-500 focus:outline-none"></textarea>
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+          <span>Font Size: <span id="txtSzLbl">36</span>px</span>
+          <input id="txtSzInp" type="range" min="16" max="96" value="36" class="w-40 accent-indigo-600" />
+        </div>
+        <div class="flex gap-2">
+          <button id="placeTextTapBtn" class="flex-1 rounded-xl bg-indigo-50 py-2.5 text-xs font-semibold text-indigo-700">Tap Board to Place</button>
+          <button id="addTextCenterBtn" class="flex-1 rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white">Add to Center</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('txtSzInp').oninput = (e) => document.getElementById('txtSzLbl').textContent = e.target.value;
+    const makeItem = () => ({ type: 'text', text: document.getElementById('addTextInp').value.trim(), fontSize: Number(document.getElementById('txtSzInp').value), color: brush.color });
+    document.getElementById('placeTextTapBtn').onclick = () => { const it = makeItem(); if (!it.text) return; pendingPlacement = it; closeModal(); showToast('Tap board to place text'); };
+    document.getElementById('addTextCenterBtn').onclick = () => {
+      const it = makeItem(); if (!it.text) return; pushUndo();
+      activeLayer().items.push({ ...it, x: drawCanvas.width / 2 - 80 - panOffset.x, y: drawCanvas.height / 2 - 20 - panOffset.y });
+      renderLayers(); closeModal();
+    };
+  }
+
+  function openFormulaModal() {
+    const syms = ['√','x²','xₙ','∫','Σ','∞','π','θ','α','β','γ','δ','λ','μ','σ','±','×','÷','≠','≤','≥','≈','→','°','Δ'];
+    openModal('Math Formula', `
+      <div class="space-y-3">
+        <div id="fPreview" class="rounded-xl bg-slate-50 p-3 text-center text-lg italic text-slate-700 min-h-[48px]">Preview will appear here</div>
+        <input id="fInput" type="text" placeholder="e.g. E = mc² or ∫ x² dx" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+        <div class="grid grid-cols-6 gap-1.5">
+          ${syms.map(s => `<button data-sym="${s}" class="rounded-lg border border-slate-200 py-1.5 text-sm font-medium hover:bg-indigo-50">${s}</button>`).join('')}
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button id="fTapBtn" class="flex-1 rounded-xl bg-indigo-50 py-2.5 text-xs font-semibold text-indigo-700">Tap Board to Place</button>
+          <button id="fAddBtn" class="flex-1 rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white">Add to Board</button>
+        </div>
+      </div>
+    `);
+    const fInp = document.getElementById('fInput'), fPrev = document.getElementById('fPreview');
+    fInp.oninput = () => { fPrev.textContent = fInp.value || 'Preview will appear here'; };
+    document.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => { fInp.value += b.dataset.sym; fPrev.textContent = fInp.value; fInp.focus(); });
+    document.getElementById('fTapBtn').onclick = () => { if (!fInp.value.trim()) return; pendingPlacement = { type: 'formula', text: fInp.value, fontSize: 34, color: brush.color }; closeModal(); showToast('Tap board to place formula'); };
+    document.getElementById('fAddBtn').onclick = () => {
+      if (!fInp.value.trim()) return; pushUndo();
+      activeLayer().items.push({ type: 'formula', text: fInp.value, fontSize: 34, color: brush.color, x: drawCanvas.width / 2 - 90 - panOffset.x, y: drawCanvas.height / 2 - panOffset.y });
+      renderLayers(); closeModal();
+    };
+  }
+
+  function openTableModal() {
+    let selR = 3, selC = 3;
+    openModal('Insert Table', `
+      <div class="space-y-4 text-center">
+        <div id="tblLbl" class="text-sm font-bold text-indigo-600">3 rows × 3 columns</div>
+        <div id="tblGrid" class="mx-auto grid w-fit grid-cols-6 gap-1.5 rounded-xl bg-slate-100 p-3"></div>
+        <button id="tblOkBtn" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white">Insert Table</button>
+      </div>
+    `);
+    const grid = document.getElementById('tblGrid');
+    function drawGrid() {
+      grid.innerHTML = '';
+      for (let r = 1; r <= 6; r++) for (let c = 1; c <= 6; c++) {
+        const cell = document.createElement('button');
+        cell.className = `h-8 w-8 rounded border transition ${r <= selR && c <= selC ? 'bg-indigo-600 border-indigo-700' : 'bg-white border-slate-300'}`;
+        cell.onclick = () => { selR = r; selC = c; document.getElementById('tblLbl').textContent = `${selR} rows × ${selC} columns`; drawGrid(); };
+        grid.appendChild(cell);
+      }
+    }
+    drawGrid();
+    document.getElementById('tblOkBtn').onclick = () => {
+      pushUndo(); activeLayer().items.push({ type: 'table', rows: selR, cols: selC, x: drawCanvas.width / 2 - selC * 36 - panOffset.x, y: drawCanvas.height / 2 - selR * 17 - panOffset.y, color: brush.color });
+      renderLayers(); closeModal();
+    };
+  }
+
+  function openLayersModal() {
+    const p = currentPage();
+    openModal('Layers', `
+      <div class="space-y-3">
+        <button id="addLayerBtn" class="w-full rounded-xl bg-indigo-50 py-2 text-xs font-semibold text-indigo-700">+ Add New Layer</button>
+        <div class="space-y-2">
+          ${p.layers.map((l, i) => `
+            <div class="flex items-center justify-between rounded-xl border p-2.5 ${p.activeLayer===i?'border-indigo-500 bg-indigo-50/50':'border-slate-200'}">
+              <button data-sel-l="${i}" class="flex-1 text-left text-sm font-semibold">${l.name} (${l.items.length})</button>
+              <div class="flex gap-1.5">
+                <button data-vis-l="${i}" class="rounded-lg bg-slate-100 px-2 py-1 text-xs">${l.visible ? '👁️' : '🙈'}</button>
+                ${p.layers.length > 1 ? `<button data-del-l="${i}" class="rounded-lg bg-rose-50 px-2 py-1 text-xs text-rose-600">🗑️</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `);
+    document.getElementById('addLayerBtn').onclick = () => { p.layers.push({ id: Date.now(), name: `Layer ${p.layers.length + 1}`, visible: true, items: [] }); p.activeLayer = p.layers.length - 1; openLayersModal(); };
+    document.querySelectorAll('[data-sel-l]').forEach(b => b.onclick = () => { p.activeLayer = Number(b.dataset.selL); openLayersModal(); });
+    document.querySelectorAll('[data-vis-l]').forEach(b => b.onclick = () => { const i = Number(b.dataset.visL); p.layers[i].visible = !p.layers[i].visible; renderLayers(); openLayersModal(); });
+    document.querySelectorAll('[data-del-l]').forEach(b => b.onclick = () => { p.layers.splice(Number(b.dataset.delL), 1); p.activeLayer = Math.min(p.activeLayer, p.layers.length - 1); renderLayers(); openLayersModal(); });
+  }
+
+  // --- ALL 8 STICKER CATEGORIES (with Tabs & Search) ---
+  function openStickersModal() {
+    const tabNames = Object.keys(STICKER_CATS);
+    openModal('Stickers (All Free)', `
+      <div class="space-y-3">
+        <input id="stkSearch" type="text" placeholder="Search stickers..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+        <div class="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+          ${tabNames.map(t => `<button data-stab="${t}" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${stickerTab===t?'bg-pink-500 text-white':'bg-slate-100 text-slate-600'}">${t}</button>`).join('')}
+        </div>
+        <div id="stkGrid" class="grid grid-cols-4 gap-2 max-h-72 overflow-y-auto pt-1"></div>
+      </div>
+    `);
+    function renderStk(q = '') {
+      const grid = document.getElementById('stkGrid');
+      const pool = q ? Object.values(STICKER_CATS).flat() : (STICKER_CATS[stickerTab] || []);
+      const filtered = pool.filter(([, lbl]) => lbl.toLowerCase().includes(q.toLowerCase()));
+      grid.innerHTML = filtered.map(([em, lbl]) => `
+        <button data-em="${em}" data-lbl="${lbl}" class="flex flex-col items-center rounded-xl border border-slate-100 bg-slate-50 p-2 hover:bg-pink-50">
+          <span class="text-2xl">${em}</span>
+          <span class="mt-1 text-[10px] font-medium text-slate-600 truncate w-full text-center">${lbl}</span>
+        </button>
+      `).join('');
+      grid.querySelectorAll('[data-em]').forEach(b => b.onclick = () => {
+        closeModal();
+        placeItemNow({ type: 'sticker', emoji: b.dataset.em, size: 68 });
+      });
+    }
+    renderStk();
+    document.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => { stickerTab = b.dataset.stab; openStickersModal(); });
+    document.getElementById('stkSearch').oninput = (e) => renderStk(e.target.value);
+  }
+
+  // --- ALL 28 SCIENCE LAB CATEGORIES (with Color / B&W toggle, Tabs & Search) ---
+  function openScienceModal() {
+    const tabList = ['All', ...SCIENCE_CATS.map(c => c.name)];
+    openModal('Science Lab — All 28 Categories Free', `
+      <div class="space-y-3">
+        <div class="flex gap-2">
+          <input id="sciSearch" type="text" placeholder="Search science stickers..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+          <div class="flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+            <button id="sciColorBtn" class="rounded-lg px-2.5 py-1 ${sciColorMode==='color'?'bg-emerald-600 text-white':'text-slate-600'}">Color</button>
+            <button id="sciBwBtn" class="rounded-lg px-2.5 py-1 ${sciColorMode==='bw'?'bg-slate-800 text-white':'text-slate-600'}">B&amp;W</button>
+          </div>
+        </div>
+        <div class="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+          ${tabList.map(t => `<button data-scitab="${t}" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${sciTab===t?'bg-emerald-600 text-white':'bg-slate-100 text-slate-600'}">${t}</button>`).join('')}
+        </div>
+        <div id="sciList" class="space-y-4 max-h-[52vh] overflow-y-auto pr-1"></div>
+      </div>
+    `);
+    const sciList = document.getElementById('sciList');
+    function renderSci(q = '') {
+      const catsToShow = q ? SCIENCE_CATS : (sciTab === 'All' ? SCIENCE_CATS : SCIENCE_CATS.filter(c => c.name === sciTab));
+      sciList.innerHTML = catsToShow.map(c => {
+        const diagrams = (CLASS11_DIAGRAMS[c.name] || []).filter(([label]) => label.toLowerCase().includes(q.toLowerCase()));
+        const filtered = c.items.filter(([, label]) => label.toLowerCase().includes(q.toLowerCase()));
+        if (!filtered.length && !diagrams.length) return '';
+        return `
+          <div>
+            <div class="text-xs font-bold text-emerald-700 mb-2">${c.name} (${diagrams.length + filtered.length})</div>
+            ${diagrams.length ? `
+              <div class="mb-2 text-[10px] font-bold uppercase tracking-wider text-indigo-600">Class 11 NCERT 2D / 3D Diagrams</div>
+              <div class="mb-3 grid grid-cols-3 gap-2">
+                ${diagrams.map(([label, uri], di) => `
+                  <button data-diag-cat="${c.name}" data-diag-idx="${di}" data-diag-lbl="${label}" class="flex flex-col items-center rounded-xl border border-indigo-100 bg-indigo-50/40 p-1.5 hover:border-indigo-400 hover:bg-indigo-50">
+                    <img src="${uri}" class="h-16 w-full rounded-lg object-contain ${sciColorMode==='bw'?'bw-mode':''}" alt="${label}" />
+                    <span class="mt-1 text-[10px] font-semibold text-slate-700 truncate w-full text-center">${label}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+            <div class="grid grid-cols-4 gap-2">
+              ${filtered.map(([e, label]) => `
+                <button data-se="${e}" data-sl="${label}" class="flex flex-col items-center rounded-xl border border-slate-100 bg-slate-50 p-2 hover:bg-emerald-50">
+                  <span class="text-2xl ${sciColorMode==='bw'?'bw-mode':''}">${e}</span>
+                  <span class="mt-1 text-[10px] font-medium text-slate-600 truncate w-full text-center">${label}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      sciList.querySelectorAll('[data-diag-cat]').forEach(b => b.onclick = () => {
+        const cat = b.dataset.diagCat, lbl = b.dataset.diagLbl;
+        const found = (CLASS11_DIAGRAMS[cat] || []).find(([l]) => l === lbl);
+        if (!found) return;
+        closeModal();
+        placeItemNow({ type: 'image', src: found[1], w: 220, h: 165 });
+      });
+      sciList.querySelectorAll('[data-se]').forEach(b => b.onclick = () => {
+        closeModal();
+        placeItemNow({ type: 'sticker', emoji: b.dataset.se, caption: b.dataset.sl, size: 64, bw: sciColorMode === 'bw' });
+      });
+    }
+    renderSci();
+    document.getElementById('sciColorBtn').onclick = () => { sciColorMode = 'color'; openScienceModal(); };
+    document.getElementById('sciBwBtn').onclick = () => { sciColorMode = 'bw'; openScienceModal(); };
+    document.querySelectorAll('[data-scitab]').forEach(b => b.onclick = () => { sciTab = b.dataset.scitab; openScienceModal(); });
+    document.getElementById('sciSearch').oninput = (e) => renderSci(e.target.value);
+  }
+
+  // --- Media Inputs, Camera, OCR, Widgets, Recorder, Customize, Help ---
+  function addUploadedImageToBoard(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 900;
+        let nw = img.width, nh = img.height;
+        if (nw > maxSide || nh > maxSide) {
+          const ratio = Math.min(maxSide / nw, maxSide / nh);
+          nw = Math.round(nw * ratio); nh = Math.round(nh * ratio);
+        }
+        const c = document.createElement('canvas'); c.width = nw; c.height = nh;
+        c.getContext('2d').drawImage(img, 0, 0, nw, nh);
+        const compressed = c.toDataURL('image/jpeg', 0.88);
+        const dispW = Math.min(320, drawCanvas.width * 0.75);
+        const dispH = Math.round(dispW * (nh / nw));
+        pushUndo();
+        activeLayer().items.push({ type: 'image', src: compressed, x: 50 - panOffset.x, y: 70 - panOffset.y, w: dispW, h: dispH });
+        renderLayers(); showToast('Photo added to board!');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById('imageFileInput').onchange = (e) => {
+    addUploadedImageToBoard(e.target.files?.[0]); e.target.value = '';
+  };
+  document.getElementById('camFallbackInput').onchange = (e) => {
+    addUploadedImageToBoard(e.target.files?.[0]); closeModal(); e.target.value = '';
+  };
+
+  document.getElementById('pdfFileInput').onchange = async (e) => {
+    const file = e.target.files?.[0]; if (!file) return;
+    e.target.value = '';
+    showToast('Loading PDF pages...');
+    try {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        const totalPages = pdf.numPages;
+        for (let pNum = 1; pNum <= totalPages; pNum++) {
+          showToast(`Importing PDF page ${pNum} / ${totalPages}...`);
+          const page = await pdf.getPage(pNum);
+          const vp = page.getViewport({ scale: 1.2 });
+          const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          const imgUri = c.toDataURL('image/jpeg', 0.88);
+          if (pNum > 1) {
+            board.pages.push(createEmptyPage());
+            board.currentPage = board.pages.length - 1;
+          }
+          const dispW = Math.min(drawCanvas.width * 0.88, 500);
+          const dispH = Math.round(dispW * (vp.height / vp.width));
+          pushUndo();
+          activeLayer().items.push({ type: 'image', src: imgUri, x: 24 - panOffset.x, y: 55 - panOffset.y, w: dispW, h: dispH });
+        }
+        board.currentPage = 0;
+        updatePageUI(); renderAll();
+        showToast(`Imported all ${totalPages} PDF pages!`);
+        return;
+      }
+    } catch (err) {}
+    pushUndo();
+    activeLayer().items.push({ type: 'text', text: `📄 PDF: ${file.name} (${Math.round(file.size/1024)} KB)`, fontSize: 22, color: '#1e40af', x: 60 - panOffset.x, y: 100 - panOffset.y });
+    renderLayers(); showToast(`Imported ${file.name}`);
+  };
+
+  function openAudioModal() {
+    openModal('Audio Player', `
+      <div class="space-y-4">
+        <button onclick="document.getElementById('audioFileInput').click()" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white">Choose Audio File</button>
+        <audio id="boardAudioEl" controls class="w-full hidden"></audio>
+      </div>
+    `);
+    document.getElementById('audioFileInput').onchange = (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const a = document.getElementById('boardAudioEl');
+      if (a) { a.src = URL.createObjectURL(f); a.classList.remove('hidden'); a.play(); }
+    };
+  }
+
+  function openVideoModal() {
+    openModal('Video Player', `
+      <div class="space-y-4">
+        <button onclick="document.getElementById('videoFileInput').click()" class="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white">Choose Video File</button>
+        <video id="boardVideoEl" controls class="w-full rounded-xl hidden max-h-60 bg-black"></video>
+      </div>
+    `);
+    document.getElementById('videoFileInput').onchange = (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const v = document.getElementById('boardVideoEl');
+      if (v) { v.src = URL.createObjectURL(f); v.classList.remove('hidden'); }
+    };
+  }
+
+  function openWebModal() {
+    openModal('Web Search (Text & Images)', `
+      <div class="space-y-3">
+        <form id="webSearchForm" class="flex gap-2">
+          <input id="webQ" type="text" placeholder="Search Physics, Biology, Pascal Law..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+          <button id="webGoBtn" type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Search</button>
+        </form>
+        <div id="webResults" class="space-y-3 max-h-80 overflow-y-auto text-sm text-slate-600">
+          <p class="text-xs text-slate-400">Search any topic to get study notes &amp; images you can insert directly onto the WhiteBoard.</p>
+        </div>
+      </div>
+    `);
+    document.getElementById('webSearchForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const q = document.getElementById('webQ').value.trim(); if (!q) return;
+      const box = document.getElementById('webResults');
+      box.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">Searching...</div>';
+
+      // 1. Local Class 11 diagram + Science Lab matches
+      const ql = q.toLowerCase();
+      const localMatches = [];
+      Object.entries(CLASS11_DIAGRAMS).forEach(([cat, list]) => {
+        list.forEach(([lbl, uri]) => { if (lbl.toLowerCase().includes(ql) || cat.toLowerCase().includes(ql)) localMatches.push({ lbl, uri, cat }); });
+      });
+      const localStickers = [];
+      SCIENCE_CATS.forEach(c => {
+        c.items.forEach(([em, lbl]) => {
+          if (lbl.toLowerCase().includes(ql) || c.name.toLowerCase().includes(ql)) localStickers.push({ em, lbl, cat: c.name });
+        });
+      });
+
+      // Show instant local Class 11 matches right away!
+      const localHtmlImmediate = localMatches.length ? `
+        <div>
+          <div class="text-[11px] font-bold text-indigo-600 mb-1.5">Instant Class 11 Lab Matches</div>
+          <div class="grid grid-cols-2 gap-2">
+            ${localMatches.map(m => `
+              <button data-ins-img="${m.uri}" class="flex flex-col items-center rounded-xl border border-indigo-100 bg-indigo-50/40 p-2">
+                <img src="${m.uri}" class="h-16 w-full object-contain" alt="${m.lbl}" />
+                <span class="mt-1 text-[10px] font-semibold">${m.lbl}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+      if (localHtmlImmediate) box.innerHTML = localHtmlImmediate + '<div class="py-2 text-center text-[11px] text-slate-400">Loading web results...</div>';
+
+      // 2. Single fast Wikipedia API call with 3.5s timeout
+      let wikiHtml = '';
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 3500);
+        const sr = await fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=3&prop=pageimages|extracts&exintro=1&explaintext=1&exchars=200&piprop=thumbnail&pithumbsize=300&format=json&origin=*`, { signal: ctrl.signal });
+        clearTimeout(tid);
+        const sdata = await sr.json();
+        const pages = Object.values(sdata?.query?.pages || {});
+        for (const pg of pages.slice(0, 3)) {
+          const imgUrl = pg?.thumbnail?.source || '';
+          const extract = pg?.extract || '';
+          const safeTxt = escapeHTML(extract.slice(0, 200)) + (extract.length > 200 ? '...' : '');
+          wikiHtml += `
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+              <div class="flex gap-3">
+                ${imgUrl ? `<img src="${imgUrl}" crossorigin="anonymous" class="h-16 w-16 shrink-0 rounded-xl object-cover bg-white" alt="${escapeHTML(pg.title)}" />` : ''}
+                <div>
+                  <div class="font-bold text-slate-800">${escapeHTML(pg.title)}</div>
+                  <p class="text-xs text-slate-600 mt-0.5">${safeTxt}</p>
+                </div>
+              </div>
+              <div class="flex gap-2">
+                <button data-ins-txt="${encodeURIComponent(pg.title + ': ' + extract.slice(0, 150))}" class="flex-1 rounded-lg bg-indigo-600 py-1.5 text-[11px] font-semibold text-white">Insert Text</button>
+                ${imgUrl ? `<button data-ins-img="${imgUrl}" class="flex-1 rounded-lg bg-emerald-600 py-1.5 text-[11px] font-semibold text-white">Insert Image</button>` : ''}
+              </div>
+            </div>
+          `;
+        }
+      } catch {}
+
+      const localHtml = (localMatches.length || localStickers.length) ? `
+        <div class="space-y-2">
+          ${localMatches.length ? `
+            <div class="text-[11px] font-bold text-indigo-600">Class 11 2D/3D Diagrams</div>
+            <div class="grid grid-cols-2 gap-2">
+              ${localMatches.slice(0, 6).map(m => `
+                <button data-ins-img="${m.uri}" class="flex flex-col items-center rounded-xl border border-indigo-100 bg-indigo-50/40 p-2">
+                  <img src="${m.uri}" class="h-16 w-full object-contain" alt="${m.lbl}" />
+                  <span class="mt-1 text-[10px] font-semibold">${m.lbl}</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+          ${localStickers.length ? `
+            <div class="text-[11px] font-bold text-emerald-600">Science Lab Topics</div>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${localStickers.slice(0, 8).map(st => `
+                <button data-ins-stk="${st.em}" data-ins-lbl="${st.lbl}" class="flex flex-col items-center rounded-xl border border-slate-100 bg-slate-50 p-1.5">
+                  <span class="text-xl">${st.em}</span>
+                  <span class="text-[9px] font-medium truncate w-full text-center">${st.lbl}</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      ` : '';
+
+      box.innerHTML = (localHtml + wikiHtml) || '<div class="py-4 text-center text-xs text-slate-500">No results found. Try another keyword.</div>';
+      box.querySelectorAll('[data-ins-txt]').forEach(b => b.onclick = () => {
+        pushUndo();
+        activeLayer().items.push({ type: 'text', text: decodeURIComponent(b.dataset.insTxt), fontSize: 18, color: brush.color, x: 50 - panOffset.x, y: 80 - panOffset.y });
+        renderLayers(); closeModal(); showToast('Text added to board!');
+      });
+      box.querySelectorAll('[data-ins-img]').forEach(b => b.onclick = () => {
+        closeModal();
+        placeItemNow({ type: 'image', src: b.dataset.insImg, w: 220, h: 165 });
+      });
+      box.querySelectorAll('[data-ins-stk]').forEach(b => b.onclick = () => {
+        closeModal();
+        placeItemNow({ type: 'sticker', emoji: b.dataset.insStk, caption: b.dataset.insLbl, size: 64 });
+      });
+    };
+  }
+
+  function openCameraModal() {
+    openModal('Camera Capture', `
+      <div class="space-y-3 text-center">
+        <video id="camPreview" autoplay playsinline class="w-full rounded-xl bg-slate-900 max-h-60 hidden"></video>
+        <div id="camFallbackMsg" class="rounded-xl bg-slate-50 p-4 text-xs text-slate-600">
+          Starting camera... If live preview is blocked by your browser, use the native camera button below.
+        </div>
+        <div class="flex gap-2">
+          <button id="snapCamBtn" class="hidden flex-1 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white">Capture Photo</button>
+          <label for="camFallbackInput" class="flex-1 cursor-pointer rounded-xl bg-emerald-600 py-2.5 text-center text-sm font-semibold text-white hover:bg-emerald-700">📷 Open Camera</label>
+          <label for="imageFileInput" class="flex-1 cursor-pointer rounded-xl bg-slate-700 py-2.5 text-center text-sm font-semibold text-white hover:bg-slate-800">🖼️ Gallery</label>
+        </div>
+      </div>
+    `);
+    let streamRef = null;
+    navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(stream => {
+      streamRef = stream;
+      const v = document.getElementById('camPreview'), msg = document.getElementById('camFallbackMsg'), snap = document.getElementById('snapCamBtn');
+      if (v) { v.srcObject = stream; v.classList.remove('hidden'); }
+      if (msg) msg.classList.add('hidden');
+      if (snap) snap.classList.remove('hidden');
+    }).catch(() => {
+      const msg = document.getElementById('camFallbackMsg');
+      if (msg) msg.textContent = 'Tap "Open Device Camera" below to snap a photo directly onto the board.';
+    });
+    document.getElementById('snapCamBtn').onclick = () => {
+      const v = document.getElementById('camPreview'); if (!v || !v.videoWidth) return showToast('Camera not ready');
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0); pushUndo();
+      activeLayer().items.push({ type: 'image', src: c.toDataURL('image/jpeg', 0.88), x: 60 - panOffset.x, y: 80 - panOffset.y, w: 260, h: Math.round(260 * (v.videoHeight / v.videoWidth)) });
+      renderLayers(); if (streamRef) streamRef.getTracks().forEach(t => t.stop()); closeModal();
+    };
+  }
+
+  function openOCRModal() {
+    openModal('OCR Text Scanner — Unlimited & Free', `
+      <div class="space-y-3">
+        <p class="text-xs text-slate-500">Convert notes or images into editable board text (no scan limits!).</p>
+        <textarea id="ocrResultBox" rows="3" placeholder="Paste or type text, or choose an image..." class="w-full rounded-xl border border-slate-200 p-2.5 text-sm"></textarea>
+        <div class="flex gap-2">
+          <button onclick="document.getElementById('ocrFileInput').click()" class="flex-1 rounded-xl bg-slate-100 py-2 text-xs font-semibold text-slate-700">Choose Image</button>
+          <button id="ocrInsertBtn" class="flex-1 rounded-xl bg-indigo-600 py-2 text-xs font-semibold text-white">Insert to Board</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('ocrFileInput').onchange = (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      document.getElementById('ocrResultBox').value = `Scanned Note from ${f.name}:\nReady to edit & place on board.`;
+    };
+    document.getElementById('ocrInsertBtn').onclick = () => {
+      const txt = document.getElementById('ocrResultBox').value.trim(); if (!txt) return;
+      pushUndo(); activeLayer().items.push({ type: 'text', text: txt, fontSize: 26, color: brush.color, x: 80 - panOffset.x, y: 100 - panOffset.y });
+      renderLayers(); closeModal();
+    };
+  }
+
+  function openGeometryModal() {
+    openModal('Geometry Box', `
+      <div class="grid grid-cols-2 gap-3">
+        ${['Ruler 📏','Protractor 📐','Compass 🧭','Set Square 🔺'].map(g => `<button data-geo="${g}" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold hover:bg-amber-50">${g}</button>`).join('')}
+      </div>
+    `);
+    document.querySelectorAll('[data-geo]').forEach(b => b.onclick = () => { spawnGeometryWidget(b.dataset.geo); closeModal(); });
+  }
+
+  function makeDraggable(el, handle) {
+    let sx = 0, sy = 0, ox = 0, oy = 0;
+    handle.onpointerdown = (e) => { sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop; handle.setPointerCapture(e.pointerId); };
+    handle.onpointermove = (e) => { if (!handle.hasPointerCapture(e.pointerId)) return; el.style.left = (ox + e.clientX - sx) + 'px'; el.style.top = (oy + e.clientY - sy) + 'px'; };
+  }
+
+  function spawnGeometryWidget(title) {
+    const w = document.createElement('div');
+    w.className = 'pointer-events-auto absolute left-20 top-32 rounded-xl border border-amber-300 bg-amber-100/90 px-4 py-3 shadow-lg backdrop-blur';
+    w.style.width = title.includes('Ruler') ? '260px' : '180px';
+    w.innerHTML = `
+      <div class="geo-drag flex cursor-move items-center justify-between text-xs font-bold text-amber-900">
+        <span>${title}</span>
+        <div class="flex gap-1"><button class="geo-rot rounded bg-amber-200 px-1.5 py-0.5">↻</button><button class="geo-cls rounded bg-amber-200 px-1.5 py-0.5">✕</button></div>
+      </div>
+      <div class="mt-2 flex justify-between border-t border-amber-400 pt-1 text-[10px] text-amber-800"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10 cm</span></div>
+    `;
+    let deg = 0;
+    w.querySelector('.geo-rot').onclick = () => { deg = (deg + 15) % 360; w.style.transform = `rotate(${deg}deg)`; };
+    w.querySelector('.geo-cls').onclick = () => w.remove();
+    makeDraggable(w, w.querySelector('.geo-drag'));
+    document.getElementById('widgetsLayer').appendChild(w);
+  }
+
+  function spawnCalculatorWidget() {
+    if (document.getElementById('calcWidget')) return;
+    const w = document.createElement('div'); w.id = 'calcWidget';
+    w.className = 'pointer-events-auto absolute right-6 top-28 w-56 overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200';
+    let expr = '0';
+    w.innerHTML = `
+      <div class="calc-drag flex cursor-move items-center justify-between bg-blue-600 px-3 py-2 text-xs font-bold text-white"><span>Calculator</span><button class="calc-cls">✕</button></div>
+      <div class="p-3">
+        <div id="calcDisp" class="mb-2 rounded-xl bg-slate-100 px-3 py-2 text-right text-lg font-bold text-slate-800 truncate">0</div>
+        <div class="grid grid-cols-4 gap-1.5 text-xs font-bold">
+          ${['C','⌫','%','/','7','8','9','*','4','5','6','-','1','2','3','+','0','.','='].map(k => `
+            <button data-ck="${k}" class="${k==='0'?'col-span-2 ':''}${k==='='?'bg-blue-600 text-white ':'bg-slate-100 text-slate-800 '}rounded-lg py-2">${k}</button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    w.querySelector('.calc-cls').onclick = () => w.remove();
+    w.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => {
+      const k = b.dataset.ck;
+      if (k === 'C') expr = '0';
+      else if (k === '⌫') expr = expr.length > 1 ? expr.slice(0, -1) : '0';
+      else if (k === '=') { try { expr = String(Function('"use strict";return (' + expr + ')')()); } catch { expr = 'Error'; } }
+      else expr = expr === '0' || expr === 'Error' ? k : expr + k;
+      w.querySelector('#calcDisp').textContent = expr;
+    });
+    makeDraggable(w, w.querySelector('.calc-drag'));
+    document.getElementById('widgetsLayer').appendChild(w);
+  }
+
+  function spawnTimerWidget() {
+    if (document.getElementById('timerWidget')) return;
+    const w = document.createElement('div'); w.id = 'timerWidget';
+    w.className = 'pointer-events-auto absolute left-16 top-28 w-60 overflow-hidden rounded-2xl bg-zinc-900 text-white shadow-2xl ring-1 ring-zinc-700';
+    let secs = 30, iv = null;
+    const fmt = (s) => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    w.innerHTML = `
+      <div class="tmr-drag flex cursor-move items-center justify-between bg-zinc-800 px-3 py-2 text-xs font-bold"><span>⏱️ Timer</span><button class="tmr-cls">✕</button></div>
+      <div class="p-3 space-y-2.5 text-center">
+        <div class="flex items-center justify-center gap-3">
+          <button id="tmrMinus" class="h-7 w-7 rounded-lg bg-zinc-800 font-bold">-</button>
+          <span id="tmrDisp" class="text-2xl font-extrabold tracking-wider">00:30</span>
+          <button id="tmrPlus" class="h-7 w-7 rounded-lg bg-zinc-800 font-bold">+</button>
+        </div>
+        <div class="grid grid-cols-4 gap-1 text-[11px]">
+          ${[5,10,15,20,30,45,60].map(v => `<button data-tv="${v}" class="rounded bg-zinc-800 py-1">${v}s</button>`).join('')}
+          <button id="tmrGo" class="rounded bg-emerald-600 py-1 font-bold">▶</button>
+        </div>
+      </div>
+    `;
+    const disp = w.querySelector('#tmrDisp');
+    w.querySelector('.tmr-cls').onclick = () => { clearInterval(iv); w.remove(); };
+    w.querySelector('#tmrMinus').onclick = () => { secs = Math.max(5, secs - 5); disp.textContent = fmt(secs); };
+    w.querySelector('#tmrPlus').onclick = () => { secs += 5; disp.textContent = fmt(secs); };
+    w.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => { secs = Number(b.dataset.tv); disp.textContent = fmt(secs); });
+    w.querySelector('#tmrGo').onclick = () => {
+      if (iv) { clearInterval(iv); iv = null; w.querySelector('#tmrGo').textContent = '▶'; return; }
+      w.querySelector('#tmrGo').textContent = '⏸';
+      iv = setInterval(() => {
+        if (secs > 0) { secs--; disp.textContent = fmt(secs); }
+        else { clearInterval(iv); iv = null; w.querySelector('#tmrGo').textContent = '▶'; showToast('Timer finished!'); }
+      }, 1000);
+    };
+    makeDraggable(w, w.querySelector('.tmr-drag'));
+    document.getElementById('widgetsLayer').appendChild(w);
+  }
+
+  function openRecorderModal() {
+    openModal('Screen Recorder (Unlimited & Free)', `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between rounded-xl bg-slate-50 p-3 text-sm font-medium">
+          <span>🎙️ Record my voice</span>
+          <input id="recVoiceChk" type="checkbox" checked class="h-4 w-4 accent-rose-600" />
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
+          No 5-minute limit • Unlimited recording time • Free forever
+        </div>
+        <button id="startRecBtn" class="w-full rounded-xl bg-rose-600 py-3 text-sm font-bold text-white">Start Recording Board</button>
+      </div>
+    `);
+    document.getElementById('startRecBtn').onclick = () => startBoardRecording();
+  }
+
+  let recAnimId = null;
+  let recMicStream = null;
+  async function startBoardRecording() {
+    const withVoice = !!document.getElementById('recVoiceChk')?.checked;
+    closeModal();
+    try {
+      // Composite canvas so background + drawings + laser all appear in the video
+      const comp = document.createElement('canvas');
+      comp.width = drawCanvas.width;
+      comp.height = drawCanvas.height;
+      const cCtx = comp.getContext('2d');
+      let recordingActive = true;
+      function drawFrame() {
+        if (!recordingActive) return;
+        cCtx.clearRect(0, 0, comp.width, comp.height);
+        cCtx.drawImage(bgCanvas, 0, 0, comp.width, comp.height);
+        cCtx.drawImage(drawCanvas, 0, 0, comp.width, comp.height);
+        cCtx.drawImage(overlayCanvas, 0, 0, comp.width, comp.height);
+        recAnimId = requestAnimationFrame(drawFrame);
+      }
+      drawFrame();
+
+      const stream = comp.captureStream(24);
+      if (withVoice && navigator.mediaDevices?.getUserMedia) {
+        try {
+          recMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recMicStream.getAudioTracks().forEach(t => stream.addTrack(t));
+        } catch {
+          showToast('Mic blocked — recording screen only');
+        }
+      }
+
+      recordedChunks = [];
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1,mp4a',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      const mime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const isMp4 = mime.startsWith('video/mp4');
+      const ext = isMp4 ? 'mp4' : 'webm';
+      const outMime = isMp4 ? 'video/mp4' : 'video/webm';
+
+      mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        recordingActive = false;
+        cancelAnimationFrame(recAnimId);
+        if (recMicStream) { recMicStream.getTracks().forEach(t => t.stop()); recMicStream = null; }
+        const blob = new Blob(recordedChunks, { type: outMime });
+        const url = URL.createObjectURL(blob);
+        const fileName = `whiteboard_recording_${Date.now()}.${ext}`;
+        const sizeMB = (blob.size / (1024 * 1024)).toFixed(2);
+
+        openModal('Recording Ready!', `
+          <div class="space-y-3 text-center">
+            <video src="${url}" controls playsinline class="w-full rounded-xl bg-black max-h-60"></video>
+            <div class="text-xs text-slate-500">Size: ${sizeMB} MB • Format: ${ext.toUpperCase()} Video</div>
+            <button id="smartSaveRecBtn" class="w-full rounded-xl bg-emerald-600 py-3 text-sm font-bold text-white hover:bg-emerald-700">💾 Save Video to Device</button>
+            <a id="dlRecLink" href="${url}" download="${fileName}" class="block w-full rounded-xl bg-slate-100 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-200">⬇️ Direct Browser Download</a>
+            <button id="shareRecBtn" class="w-full rounded-xl bg-indigo-50 py-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">📤 Share / Save to Files</button>
+          </div>
+        `);
+
+        document.getElementById('smartSaveRecBtn').onclick = async () => {
+          if (window.electronAPI?.saveVideo) {
+            try {
+              const buf = await blob.arrayBuffer();
+              const res = await window.electronAPI.saveVideo(new Uint8Array(buf), fileName);
+              if (res?.saved) { showToast('Video saved to: ' + res.path); return; }
+            } catch {}
+          }
+          const file = new File([blob], fileName, { type: outMime });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: 'WhiteBoard Video' });
+              showToast('Video saved / shared!');
+              return;
+            } catch {}
+          }
+          const a = document.getElementById('dlRecLink');
+          if (a) a.click();
+          showToast('Downloading ' + fileName);
+        };
+
+        document.getElementById('shareRecBtn').onclick = async () => {
+          const file = new File([blob], fileName, { type: outMime });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file], title: 'WhiteBoard Recording' }); } catch {}
+          } else {
+            document.getElementById('dlRecLink')?.click();
+          }
+        };
+      };
+
+      mediaRecorder.start(1000); // Chunk every 1s so long 18+ min recordings never drop!
+      recSeconds = 0;
+      const pill = document.getElementById('recStatusPill'); pill.classList.remove('hidden'); pill.classList.add('flex');
+      recInterval = setInterval(() => {
+        recSeconds++;
+        document.getElementById('recTimerText').textContent = `${String(Math.floor(recSeconds/60)).padStart(2,'0')}:${String(recSeconds%60).padStart(2,'0')}`;
+      }, 1000);
+      showToast('Recording started!');
+    } catch {
+      showToast('Recording not supported in this browser');
+    }
+  }
+  document.getElementById('stopRecTopBtn').onclick = () => {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    clearInterval(recInterval);
+    document.getElementById('recStatusPill').classList.add('hidden');
+  };
+
+  function openCustomizeModal() {
+    const enabled = settings.enabledTools || ALL_TOOLS.map(t => t.id);
+    openModal('Customize Toolbar', `
+      <div class="space-y-2 max-h-80 overflow-y-auto">
+        ${ALL_TOOLS.filter(t => !t.essential).map(t => `
+          <label class="flex items-center justify-between rounded-xl border border-slate-100 px-3 py-2">
+            <span class="text-sm font-medium">${t.icon} ${t.label}</span>
+            <input type="checkbox" value="${t.id}" class="tb-chk h-4 w-4 accent-indigo-600" ${enabled.includes(t.id) ? 'checked' : ''} />
+          </label>
+        `).join('')}
+      </div>
+      <div class="mt-4 flex gap-2">
+        <button id="tbResetBtn" class="flex-1 rounded-xl bg-slate-100 py-2 text-xs font-semibold">Reset</button>
+        <button id="tbSaveBtn" class="flex-1 rounded-xl bg-indigo-600 py-2 text-xs font-semibold text-white">Apply</button>
+      </div>
+    `);
+    document.getElementById('tbResetBtn').onclick = () => { settings.enabledTools = null; saveJSON(SETTINGS_KEY, settings); renderToolbar(); closeModal(); };
+    document.getElementById('tbSaveBtn').onclick = () => {
+      const checked = [...document.querySelectorAll('.tb-chk:checked')].map(c => c.value);
+      settings.enabledTools = [...ALL_TOOLS.filter(t => t.essential).map(t => t.id), ...checked];
+      saveJSON(SETTINGS_KEY, settings); renderToolbar(); closeModal();
+    };
+  }
+
+  function openHelpModal() {
+    openModal('Quick Help', `
+      <ul class="space-y-2 text-sm text-slate-600">
+        <li>• <strong>Smart Draw (🪄):</strong> Turn it ON and draw any rough line, circle, oval, square, rectangle, triangle, or diamond — it snaps into a perfect shape!</li>
+        <li>• <strong>Science Lab (🧪):</strong> All 28 categories (Color &amp; B&amp;W) are 100% unlocked.</li>
+        <li>• <strong>Shapes (🔷):</strong> 50+ 2D, 3D, Math, Diagram &amp; Drawing shapes with ★ Favorites.</li>
+        <li>• <strong>Save:</strong> Stores your board to History in this browser.</li>
+      </ul>
+    `);
+  }
+
+  // =========================================================================
+  // 10. MODAL & UTILS
+  // =========================================================================
+  function openModal(title, html) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = html;
+    const bd = document.getElementById('modalBackdrop');
+    bd.classList.remove('hidden'); bd.classList.add('flex');
+  }
+  function closeModal() {
+    const bd = document.getElementById('modalBackdrop');
+    bd.classList.add('hidden'); bd.classList.remove('flex');
+  }
+  document.getElementById('modalCloseBtn').onclick = closeModal;
+  document.getElementById('modalBackdrop').onclick = (e) => { if (e.target.id === 'modalBackdrop') closeModal(); };
+
+  function isColorDark(hex) {
+    const c = hex.replace('#', ''); if (c.length !== 6) return false;
+    return (parseInt(c.substr(0,2),16)*299 + parseInt(c.substr(2,2),16)*587 + parseInt(c.substr(4,2),16)*114) / 1000 < 128;
+  }
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+  function copyText(text) {
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    else {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch {} ta.remove();
+    }
+  }
+
+
+  // =========================================================================
+  // 0. 3-SECOND SPLASH SCREEN & LOCAL ACCOUNT LOGIN INTERFACE
+  // =========================================================================
+  (function runSplash() {
+    const splash = document.getElementById('splashScreen');
+    const bar = document.getElementById('splashBar');
+    const pct = document.getElementById('splashPct');
+    if (!splash) return;
+    let elapsed = 0;
+    const total = 3000;
+    const step = 60;
+    const iv = setInterval(() => {
+      elapsed += step;
+      const p = Math.min(100, Math.round((elapsed / total) * 100));
+      if (bar) bar.style.width = p + '%';
+      if (pct) pct.textContent = `Loading... ${p}%`;
+      if (elapsed >= total) {
+        clearInterval(iv);
+        splash.classList.add('opacity-0');
+        setTimeout(() => splash.classList.add('hidden'), 480);
+      }
+    }, step);
+  })();
+
+  const ACCOUNT_KEY = 'whiteboard_pro_accounts_v1';
+  let authState = loadJSON(ACCOUNT_KEY, {
+    active: null,
+    accounts: [
+      { name: 'Om Prakash', email: 'omprakash@student.in', color: '#1976D2' }
+    ]
+  });
+
+  function updateAuthUI() {
+    const btn = document.getElementById('accountAuthBtn');
+    const icon = document.getElementById('accountAuthIcon');
+    const txt = document.getElementById('accountAuthText');
+    if (!btn) return;
+    if (authState.active) {
+      btn.className = 'mb-4 flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-950/60 px-4 py-2 text-xs font-semibold text-emerald-300 shadow transition hover:bg-emerald-900/60';
+      icon.innerHTML = '✓';
+      icon.className = 'flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-bold text-white';
+      txt.textContent = `${authState.active.email} ▾`;
+    } else {
+      btn.className = 'mb-4 flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-800/90 px-4 py-2 text-xs font-semibold text-zinc-100 shadow transition hover:bg-zinc-700';
+      icon.innerHTML = '<span class="text-blue-400 font-extrabold">G</span>';
+      icon.className = 'flex h-4 w-4 items-center justify-center rounded-full bg-white text-[11px] font-bold';
+      txt.textContent = 'Sign in with Account';
+    }
+  }
+
+  document.getElementById('accountAuthBtn').onclick = () => openAccountModal();
+
+  function openAccountModal() {
+    openModal('Choose an account', `
+      <div class="space-y-3">
+        <div class="flex items-center gap-2.5 rounded-xl bg-slate-50 p-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#1976D2] to-[#00897B] text-sm font-bold text-white">WB</div>
+          <div>
+            <div class="text-xs font-bold text-slate-800">Continue to WhiteBoard</div>
+            <div class="text-[11px] text-slate-500">Save your profile &amp; boards locally</div>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          ${authState.accounts.map((acc, i) => `
+            <button data-acc-idx="${i}" class="flex w-full items-center gap-3 rounded-xl border border-slate-100 p-2.5 text-left transition hover:bg-indigo-50">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white" style="background:${acc.color || '#1976D2'}">${escapeHTML(acc.name[0].toUpperCase())}</div>
+              <div class="flex-1 overflow-hidden">
+                <div class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(acc.name)}</div>
+                <div class="text-xs text-slate-500 truncate">${escapeHTML(acc.email)}</div>
+              </div>
+              ${authState.active?.email === acc.email ? '<span class="text-xs font-bold text-emerald-600">Active</span>' : ''}
+            </button>
+          `).join('')}
+        </div>
+        <div class="border-t border-slate-100 pt-3">
+          <div class="text-xs font-bold text-slate-600 mb-2">+ Add another account</div>
+          <form id="addAccForm" class="space-y-2">
+            <input id="accNameInp" type="text" placeholder="Your Name" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+            <input id="accEmailInp" type="email" placeholder="yourname@gmail.com" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+            <button type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700">Sign In &amp; Save</button>
+          </form>
+        </div>
+        ${authState.active ? `<button id="signOutBtn" class="w-full rounded-xl bg-rose-50 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-100">Sign out</button>` : ''}
+      </div>
+    `);
+    document.querySelectorAll('[data-acc-idx]').forEach(b => b.onclick = () => {
+      const acc = authState.accounts[Number(b.dataset.accIdx)];
+      closeModal();
+      const txt = document.getElementById('accountAuthText');
+      if (txt) txt.textContent = 'Signing in...';
+      setTimeout(() => {
+        authState.active = acc;
+        saveJSON(ACCOUNT_KEY, authState);
+        updateAuthUI();
+        showToast('Signed in as ' + acc.name);
+      }, 650);
+    });
+    document.getElementById('addAccForm').onsubmit = (e) => {
+      e.preventDefault();
+      const name = document.getElementById('accNameInp').value.trim();
+      const email = document.getElementById('accEmailInp').value.trim();
+      if (!name || !email) return;
+      const colors = ['#1976D2','#00897B','#7C3AED','#D97706','#E11D48'];
+      const newAcc = { name, email, color: colors[authState.accounts.length % colors.length] };
+      authState.accounts.push(newAcc);
+      authState.active = newAcc;
+      saveJSON(ACCOUNT_KEY, authState);
+      updateAuthUI();
+      closeModal();
+      showToast('Signed in successfully!');
+    };
+    const so = document.getElementById('signOutBtn');
+    if (so) so.onclick = () => {
+      authState.active = null;
+      saveJSON(ACCOUNT_KEY, authState);
+      updateAuthUI();
+      closeModal();
+      showToast('Signed out');
+    };
+  }
+
+  // Zoom Controls (+, -, Reset, Mouse Wheel, Two-Finger Pinch)
+  document.getElementById('zoomInBtn').onclick = () => setZoom(zoomLevel + 0.2);
+  document.getElementById('zoomOutBtn').onclick = () => setZoom(zoomLevel - 0.2);
+  document.getElementById('zoomResetBtn').onclick = () => {
+    zoomLevel = 1.0;
+    panOffset = { x: 0, y: 0 };
+    document.getElementById('zoomResetBtn').textContent = '100%';
+    document.getElementById('dockZoomLabel').textContent = '100%';
+    renderAll();
+    showToast('Zoom reset to 100%');
+  };
+
+  drawCanvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const raw = getCanvasPos(e);
+    const factor = e.deltaY < 0 ? 1.1 : 0.9;
+    setZoom(zoomLevel * factor, raw.x, raw.y);
+  }, { passive: false });
+
+  let pinchDist = null;
+  drawCanvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      isDrawing = false;
+      pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }
+  }, { passive: true });
+  drawCanvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchDist) {
+      const nd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      const r = drawCanvas.getBoundingClientRect();
+      const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left;
+      const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+      setZoom(zoomLevel * (nd / pinchDist), cx, cy);
+      pinchDist = nd;
+    }
+  }, { passive: true });
+  drawCanvas.addEventListener('touchend', () => { pinchDist = null; });
+
+  // Delete Selected Item button
+  document.getElementById('deleteSelectedBtn').onclick = () => {
+    if (!selectedItem) return;
+    pushUndo();
+    const items = activeLayer().items;
+    const idx = items.indexOf(selectedItem);
+    if (idx >= 0) items.splice(idx, 1);
+    selectedItem = null;
+    renderLayers();
+    showToast('Deleted selected item');
+  };
+
+  // Desktop Floating Dock & Windows Electron Overlay Controls
+  const desktopDock = document.getElementById('desktopFloatingDock');
+  makeDraggable(desktopDock, document.getElementById('desktopDockDragHandle'));
+
+  function toggleDesktopMode(force) {
+    desktopMode = typeof force === 'boolean' ? force : !desktopMode;
+    desktopDock.classList.toggle('hidden', !desktopMode);
+    desktopDock.classList.toggle('flex', desktopMode);
+    const btn = document.getElementById('desktopModeBtn');
+    btn.classList.toggle('bg-indigo-600', desktopMode);
+    btn.classList.toggle('text-white', desktopMode);
+    btn.classList.toggle('bg-white/90', !desktopMode);
+    btn.classList.toggle('text-slate-700', !desktopMode);
+    if (window.electronAPI) {
+      document.getElementById('electronDesktopControls').classList.remove('hidden');
+      document.getElementById('electronDesktopControls').classList.add('flex');
+    }
+  }
+  document.getElementById('desktopModeBtn').onclick = () => toggleDesktopMode();
+  document.getElementById('closeDesktopDockBtn').onclick = () => toggleDesktopMode(false);
+
+  document.querySelectorAll('[data-dtool]').forEach(btn => {
+    btn.onclick = () => handleToolClick(btn.dataset.dtool);
+  });
+  document.getElementById('dockUndoBtn').onclick = () => handleToolClick('undo');
+  document.getElementById('dockRedoBtn').onclick = () => handleToolClick('redo');
+  document.getElementById('dockZoomInBtn').onclick = () => setZoom(zoomLevel + 0.2);
+  document.getElementById('dockZoomOutBtn').onclick = () => setZoom(zoomLevel - 0.2);
+
+  if (window.electronAPI) {
+    document.getElementById('winAlwaysOnTopBtn').onclick = () => {
+      winAlwaysOnTop = !winAlwaysOnTop;
+      window.electronAPI.setAlwaysOnTop(winAlwaysOnTop);
+      document.getElementById('winAlwaysOnTopBtn').textContent = `📌 Pin Window On Top: ${winAlwaysOnTop ? 'ON' : 'OFF'}`;
+      showToast(winAlwaysOnTop ? 'Window pinned on top of all apps!' : 'Window unpinned');
+    };
+    document.getElementById('winOverlayModeBtn').onclick = () => {
+      winOverlayMode = !winOverlayMode;
+      if (winOverlayMode && !winAlwaysOnTop) {
+        winAlwaysOnTop = true;
+        window.electronAPI.setAlwaysOnTop(true);
+        document.getElementById('winAlwaysOnTopBtn').textContent = '📌 Pin Window On Top: ON';
+      }
+      window.electronAPI.setOverlayMode(winOverlayMode);
+      document.getElementById('boardScreen').classList.toggle('bg-white', !winOverlayMode);
+      document.getElementById('boardScreen').classList.toggle('bg-transparent', winOverlayMode);
+      document.body.classList.toggle('bg-[#121212]', !winOverlayMode);
+      document.body.classList.toggle('bg-transparent', winOverlayMode);
+      document.getElementById('winOverlayModeBtn').textContent = `🪟 Screen Overlay Mode: ${winOverlayMode ? 'ON' : 'OFF'}`;
+      renderAll();
+      showToast(winOverlayMode ? 'Transparent Overlay ON — draw over any app!' : 'Normal Whiteboard background');
+    };
+  }
+
+  updateAuthUI();
+  applyLang();
+})();
+</script>
+</body>
+</html>

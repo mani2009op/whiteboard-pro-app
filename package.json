@@ -1,9 +1,12 @@
 {
   "name": "whiteboard-pro-app",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "description": "Free Ad-Free WhiteBoard App for Android & Windows",
+  "main": "electron/main.js",
   "scripts": {
-    "build": "echo 'Static www ready'"
+    "build": "echo 'Static www ready'",
+    "start": "electron ."
   },
   "dependencies": {
     "@capacitor/core": "^6.0.0"
@@ -11,5 +14,26 @@
   "devDependencies": {
     "@capacitor/cli": "^6.0.0",
     "@capacitor/android": "^6.0.0"
+  },
+  "build": {
+    "appId": "com.omprakash.whiteboard",
+    "productName": "WhiteBoard",
+    "files": [
+      "www/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "portable": {
+      "artifactName": "WhiteBoard-Windows-Portable.exe"
+    },
+    "nsis": {
+      "artifactName": "WhiteBoard-Windows-Setup.exe"
+    }
   }
 }
